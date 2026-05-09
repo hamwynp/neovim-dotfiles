@@ -1,0 +1,46 @@
+local dap = require("dap")
+local builtin = require("telescope.builtin")
+local opts = { noremap = true, silent = true }
+
+-- keybinds settings for every plugin I have. thank you for paying attention :)
+
+-- code-runner keymaps
+vim.keymap.set("n", "<A-s>", ":RunFile<CR>", { silent = true })
+
+-- debugging keymaps
+vim.keymap.set("n", "<leader>dt", dap.toggle_breakpoint, {})
+vim.keymap.set("n", "<leader>dc", dap.continue, {})
+
+-- 🧠 LSP keymaps
+vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
+
+-- 🔍 Diagnostic keymaps
+vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
+vim.keymap.set("n", "<leader>dn", vim.diagnostic.goto_next, opts)
+vim.keymap.set("n", "<leader>dp", vim.diagnostic.goto_prev, opts)
+vim.keymap.set("n", "<leader>dd", vim.diagnostic.setqflist, opts)
+
+-- neo-tree keymaps
+vim.keymap.set("n", "<A-4>", "<cmd>Neotree toggle<CR>", { noremap = true, silent = true })
+
+-- none-ls keymaps
+vim.keymap.set("n", "<C-S-n>", vim.lsp.buf.format, {})
+
+-- telescope keymaps
+vim.keymap.set("n", "<C-p>", builtin.find_files, {})
+vim.keymap.set("n", "<leader>fg", builtin.live_grep, {})
+
+-- Normal mode: toggle comment on current line
+vim.keymap.set('n', '<C-/>', function()
+  require('Comment.api').toggle.linewise.current()
+end, { noremap = true, silent = true })
+
+-- Visual mode: toggle comment on selection
+vim.keymap.set('x', '<C-/>', function()
+  local esc = vim.api.nvim_replace_termcodes('<Esc>', true, false, true)
+  vim.api.nvim_feedkeys(esc, 'nx', false)
+  require('Comment.api').toggle.linewise(vim.fn.visualmode())
+end, { noremap = true, silent = true })
+
