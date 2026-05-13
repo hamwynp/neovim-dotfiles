@@ -27,7 +27,8 @@ return {
 					.. "'",
 				cpp = "g++ '" .. file .. "' -o '" .. vim.fn.expand("%:r") .. "' && '" .. vim.fn.expand("%:r") .. "'",
 				javascript = "node " .. file,
-				rust = "cargo run"
+				rust = "cargo run",
+                java = "java " .. file,
 			})[ft]
 
 			if not cmd then

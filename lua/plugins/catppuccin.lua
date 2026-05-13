@@ -36,6 +36,6 @@ return {
 		})
 
 		-- Apply the colorscheme
-		-- vim.cmd.colorscheme("catppuccin")
+		vim.cmd.colorscheme("catppuccin")
 	end,
 }
