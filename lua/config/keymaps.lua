@@ -54,7 +54,10 @@ vim.keymap.set("n", "<S-Tab>", ":BufferLineCyclePrev<CR>", { silent = true })
 
 -- New/closed buffers
 vim.keymap.set("n", "<C-t>", ":enew<CR>", { silent = true })
-vim.keymap.set("n", "<C-S-t>", function()
+vim.keymap.set("n", "<S-t>", function()
   utils.reopen_last_closed()
 end, { desc = "Reopen last closed buffer" })
 
+-- Live server keymaps
+vim.keymap.set("n", "<leader>ls", "<cmd>LiveServerStart<cr>", { desc = "Start live server", silent = true })
+vim.keymap.set("n", "<leader>lq", "<cmd>LiveServerStop<cr>", { desc = "Stop live server", silent = true })
