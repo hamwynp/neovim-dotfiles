@@ -1,11 +1,13 @@
-local dap = require("dap")
-local builtin = require("telescope.builtin")
 local utils = require("config.utils")
 local opts = { noremap = true, silent = true }
 
 -- debugging keymaps
-vim.keymap.set("n", "<leader>dt", dap.toggle_breakpoint, {})
-vim.keymap.set("n", "<leader>dc", dap.continue, {})
+vim.keymap.set("n", "<leader>dt", function()
+  require("dap").toggle_breakpoint()
+end, {})
+vim.keymap.set("n", "<leader>dc", function()
+  require("dap").continue()
+end, {})
 
 -- LSP keymaps
 vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
@@ -25,18 +27,22 @@ vim.keymap.set("n", "<leader>n", "<cmd>Neotree toggle<CR>", { noremap = true, si
 vim.keymap.set("n", "<C-S-n>", vim.lsp.buf.format, {})
 
 -- telescope keymaps
-vim.keymap.set("n", "<C-p>", builtin.find_files, {})
-vim.keymap.set("n", "<leader>fg", builtin.live_grep, {})
+vim.keymap.set("n", "<C-p>", function()
+  require("telescope.builtin").find_files()
+end, {})
+vim.keymap.set("n", "<leader>fg", function()
+  require("telescope.builtin").live_grep()
+end, {})
 
 -- Comment toggling
-vim.keymap.set('n', '<C-/>', function()
-  require('Comment.api').toggle.linewise.current()
-end, { noremap = true, silent = true })
-vim.keymap.set('x', '<C-/>', function()
-  local esc = vim.api.nvim_replace_termcodes('<Esc>', true, false, true)
-  vim.api.nvim_feedkeys(esc, 'nx', false)
-  require('Comment.api').toggle.linewise(vim.fn.visualmode())
-end, { noremap = true, silent = true })
+-- Remap Ctrl+/ to Comment.nvim's built-in gc/gcc mappings so visual selections
+-- use the plugin's native operator flow instead of a custom API wrapper.
+vim.keymap.set("n", "<C-_>", "gcc", { remap = true, silent = true, desc = "Toggle comment" })
+vim.keymap.set("x", "<C-_>", "gc", { remap = true, silent = true, desc = "Toggle comment" })
+
+-- Keep the literal Ctrl+/ mapping as an alias for UIs that distinguish it.
+vim.keymap.set("n", "<C-/>", "gcc", { remap = true, silent = true, desc = "Toggle comment" })
+vim.keymap.set("x", "<C-/>", "gc", { remap = true, silent = true, desc = "Toggle comment" })
 
 -- nvim keymaps
 vim.keymap.set("n", "<C-s>", ":w<CR>", { silent = true })

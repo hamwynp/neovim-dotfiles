@@ -1,18 +1,31 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
+	lazy = false,
 	build = ":TSUpdate",
-	opt = {
-    autoinstall = true,
+	config = function()
+		local ts = require("nvim-treesitter")
+		local languages = {
+			"html",
+			"markdown",
+			"markdown_inline",
+			"yaml",
+		}
 
-		highlight = {
-			enable = true,
-			additional_vim_regex_highlighting = false,
-		},
-		indent = {
-			enable = true,
-		},
-	},
-	config = function(_, opts)
-		require("nvim-treesitter.config").setup(opts)
+		ts.setup({})
+		local installed = ts.get_installed("parsers")
+		local missing = vim.tbl_filter(function(lang)
+			return not vim.list_contains(installed, lang)
+		end, languages)
+
+		if #missing > 0 then
+			ts.install(missing)
+		end
+
+		vim.api.nvim_create_autocmd("FileType", {
+			pattern = languages,
+			callback = function(args)
+				pcall(vim.treesitter.start, args.buf)
+			end,
+		})
 	end,
 }

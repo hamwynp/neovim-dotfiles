@@ -1,8 +1,10 @@
 return {
   "mfussenegger/nvim-dap",
   dependencies = {
-    "rcarriga/nvim-dap-ui",
-    "nvim-neotest/nvim-nio",
+    {
+      "rcarriga/nvim-dap-ui",
+      dependencies = { "nvim-neotest/nvim-nio" },
+    },
     "jay-babu/mason-nvim-dap.nvim",
     "williamboman/mason.nvim",
   },
@@ -28,9 +30,6 @@ return {
     mason_dap.setup_configurations = nil
 
     -- If the adapters are installed, mason-nvim-dap automatically registers them.
-
-    -- 🧠 Setup DAP-UI
-    dapui.setup()
 
     require("dapui").setup({
     -- Disable inline text

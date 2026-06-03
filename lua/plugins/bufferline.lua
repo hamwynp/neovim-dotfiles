@@ -3,7 +3,6 @@ return {
   version = "*",
   dependencies = {
     "nvim-tree/nvim-web-devicons",
-    "catppuccin/nvim", -- optional, for theme integration
   },
   config = function()
     local ok, bufferline = pcall(require, "bufferline")
@@ -57,15 +56,22 @@ return {
       },
     }
 
-    -- Catppuccin theme integration
-    if (vim.g.colors_name or ""):find("catppuccin") then
-      local ok_theme, catppuccin = pcall(require, "catppuccin.groups.integrations.bufferline")
-      if ok_theme then
-        opts.highlights = catppuccin.get()
-      end
-    end
+    local c = require("themes.poimandres_darker").colors
+    opts.highlights = {
+      background = { fg = c.fg_dim, bg = c.bg },
+      buffer_selected = { fg = c.white, bg = c.bg_highlight, bold = true, italic = false },
+      buffer_visible = { fg = c.fg, bg = c.bg },
+      fill = { bg = c.bg },
+      separator = { fg = c.border, bg = c.bg },
+      separator_selected = { fg = c.border, bg = c.bg_highlight },
+      separator_visible = { fg = c.border, bg = c.bg },
+      indicator_selected = { fg = c.cyan, bg = c.bg_highlight },
+      modified = { fg = c.yellow, bg = c.bg },
+      modified_selected = { fg = c.yellow, bg = c.bg_highlight },
+      duplicate = { fg = c.fg_dim, bg = c.bg },
+      duplicate_selected = { fg = c.fg, bg = c.bg_highlight },
+    }
 
     bufferline.setup(opts)
   end,
 }
-

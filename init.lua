@@ -6,6 +6,7 @@ vim.g.mapleader = " "
 vim.opt.number = true -- show line numbers
 vim.opt.relativenumber = true -- disable relative numbers
 vim.opt.termguicolors = true
+vim.cmd.colorscheme("poimandres-darker")
 
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"

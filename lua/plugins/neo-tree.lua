@@ -24,14 +24,5 @@ return {
         width = 32,
       },
     })
-
-    vim.api.nvim_create_autocmd("VimEnter", {
-      callback = function()
-        if not vim.fn.exists("t:neo_tree_open") then
-          vim.cmd("Neotree show left")
-        end
-      end,
-    })
   end,
 }
-
