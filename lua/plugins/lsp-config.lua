@@ -3,167 +3,61 @@ return {
     "williamboman/mason.nvim",
     lazy = false,
     priority = 900,
-    config = function()
-      require("mason").setup()
-    end,
+    opts = {},
   },
   {
-    "williamboman/mason-lspconfig.nvim",
-    dependencies = {
-      "williamboman/mason.nvim",
-      "neovim/nvim-lspconfig",
+    "WhoIsSethDaniel/mason-tool-installer.nvim",
+    dependencies = { "williamboman/mason.nvim" },
+    lazy = false,
+    opts = {
+      ensure_installed = {
+        -- language servers (clangd comes from the system, rust-analyzer from rustup)
+        "lua-language-server", "typescript-language-server", "texlab", "html-lsp", "css-lsp",
+        "emmet-ls", "pyright", "ruff", "bash-language-server", "gopls", "marksman", "json-lsp",
+        "rust_hdl", "jdtls",
+        -- debuggers
+        "debugpy", "bash-debug-adapter", "codelldb", "delve", "js-debug-adapter",
+        "java-debug-adapter", "java-test",
+        -- formatters and linters
+        "stylua", "prettier", "shfmt", "shellcheck", "google-java-format", "checkstyle",
+        "gofumpt", "goimports", "golangci-lint", "vhdl-style-guide",
+      },
     },
-    config = function()
-      require("mason-lspconfig").setup({
-        ensure_installed = {
-          "lua_ls",
-          "ts_ls",
-          "texlab",
-          "html",
-          "cssls",
-          "emmet_ls",
-          "pyright",
-          "bashls",
-          "gopls",
-          "marksman",
-          "jsonls",
-          "jdtls",
-        },      })
-    end,
   },
   {
     "neovim/nvim-lspconfig",
+    lazy = false,
+    dependencies = { "williamboman/mason.nvim", "saghen/blink.cmp" },
     config = function()
-      local capabilities = require("cmp_nvim_lsp").default_capabilities()
-      local jdtls_launcher = "/home/hammy/.local/share/nvim/mason/packages/jdtls/bin/jdtls"
-      local function is_jdk(path)
-        return vim.fn.executable(path .. "/bin/javac") == 1
-      end
+      vim.lsp.config("*", { capabilities = require("blink.cmp").get_lsp_capabilities() })
 
-      local function build_java_runtimes()
-        local runtime_candidates = {
-          { name = "JavaSE-17", path = "/usr/lib/jvm/java-17-openjdk", default = true },
-          { name = "JavaSE-21", path = "/usr/lib/jvm/java-21-openjdk" },
-          { name = "JavaSE-26", path = "/usr/lib/jvm/java-26-openjdk" },
-        }
-        local runtimes = {}
+      vim.lsp.config("lua_ls", {
+        settings = { Lua = { diagnostics = { globals = { "vim" } } } },
+      })
 
-        for _, runtime in ipairs(runtime_candidates) do
-          if is_jdk(runtime.path) then
-            table.insert(runtimes, runtime)
-          end
-        end
+      -- vimtex handles compilation
+      vim.lsp.config("texlab", {
+        settings = { texlab = { build = { onSave = false }, chktex = { onOpenAndSave = true } } },
+      })
 
-        return runtimes
-      end
-
-      local jdtls_java_candidates = {
-        "/usr/lib/jvm/java-26-openjdk",
-        "/usr/lib/jvm/java-21-openjdk",
-        "/usr/lib/jvm/java-17-openjdk",
-        "/usr/lib/jvm/default",
-      }
-      local jdtls_java = vim.fn.exepath("java")
-
-      for _, candidate in ipairs(jdtls_java_candidates) do
-        if is_jdk(candidate) then
-          jdtls_java = candidate .. "/bin/java"
-          break
-        end
-      end
-
-      -- 🧩 Lua
-      vim.lsp.config["lua_ls"] = {
-        capabilities = capabilities,
-        settings = {
-          Lua = {
-            diagnostics = { globals = { "vim" } },
-          },
-        },
-      }
-      vim.lsp.enable("lua_ls")
-
-      -- 🧩 TypeScript
-      vim.lsp.config["ts_ls"] = {
-        capabilities = capabilities,
-      }
-      vim.lsp.enable("ts_ls")
-
-      -- 🧩 LaTeX (texlab): disable builds, let vimtex do it
-      vim.lsp.config["texlab"] = {
-        capabilities = capabilities,
-        settings = {
-          texlab = {
-            build = {
-              onSave = false,   -- vimtex handles compilation
-            },
-            chktex = {
-              onOpenAndSave = true,
-            },
-          },
-        },
-      }
-      vim.lsp.enable("texlab")
-
-      -- 🧩 HTML
-      vim.lsp.config["html"] = {
-        capabilities = capabilities,
-      }
-      vim.lsp.enable("html")
-
-      -- 🧩 CSS
-      vim.lsp.config["cssls"] = {
-        capabilities = capabilities,
-      }
-      vim.lsp.enable("cssls")
-
-      -- 🧩 Emmet
-      vim.lsp.config["emmet_ls"] = {
-        capabilities = capabilities,
+      vim.lsp.config("emmet_ls", {
         filetypes = { "html", "css", "javascriptreact", "typescriptreact" },
         init_options = { html = { options = { ["bem.enabled"] = true } } },
-        on_attach = function(client, bufnr)
-          vim.keymap.set({ "n", "i" }, "<C-y>,", function()
-            vim.lsp.buf.execute_command({ command = "emmet.expandAbbreviation" })
-          end, { buffer = bufnr, desc = "Emmet expand" })
+      })
+
+      -- pyright does types, ruff does linting; let pyright own hover
+      vim.lsp.config("ruff", {
+        on_attach = function(client)
+          client.server_capabilities.hoverProvider = false
         end,
-      }
-      vim.lsp.enable("emmet_ls")
+      })
 
-      -- 🧩 Java
-      vim.lsp.config["jdtls"] = {
-        capabilities = capabilities,
-        cmd = {
-          jdtls_launcher,
-          "--java-executable",
-          jdtls_java,
-        },
-        root_markers = {
-          ".git",
-          "mvnw",
-          "gradlew",
-          "pom.xml",
-          "build.gradle",
-          "build.gradle.kts",
-        },
-        settings = {
-          java = {
-            configuration = {
-              runtimes = build_java_runtimes(),
-            },
-          },
-        },
-      }
-      vim.lsp.enable("jdtls")
+      -- jdtls is started by nvim-jdtls, rust-analyzer by rustaceanvim (see languages.lua)
+      vim.lsp.enable({
+        "lua_ls", "ts_ls", "texlab", "html", "cssls", "emmet_ls", "pyright", "ruff",
+        "bashls", "gopls", "marksman", "jsonls", "clangd", "vhdl_ls",
+      })
 
-      -- 🧩 Same capabilities for Mason-installed servers without custom settings.
-      -- They pick up Mason binaries automatically once ensure_installed above installs them.
-      for _, server in ipairs({ "pyright", "bashls", "gopls", "marksman", "jsonls" }) do
-        vim.lsp.config[server] = { capabilities = capabilities }
-        vim.lsp.enable(server)
-      end
-
-      -- ⚙️ Diagnostics
       vim.diagnostic.config({
         virtual_text = { prefix = "●", spacing = 2 },
         signs = true,

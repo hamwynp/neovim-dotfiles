@@ -1,98 +1,76 @@
--- ~/.config/nvim/lua/config/utils.lua
 local M = {}
 
--- Stack of last closed buffers (for Ctrl+Shift+T)
+-- Recently closed files, newest last
 M.closed_buffers = {}
 
 local function is_real_buf(b)
-	if not vim.api.nvim_buf_is_valid(b) then
-		return false
-	end
-	if not vim.api.nvim_buf_get_option(b, "buflisted") then
-		return false
-	end
-	local ft = vim.api.nvim_buf_get_option(b, "filetype")
-	if ft == "neo-tree" or ft == "NvimTree" or ft == "toggleterm" then
-		return false
-	end
-	return true
+  return vim.api.nvim_buf_is_valid(b) and vim.bo[b].buflisted and vim.bo[b].filetype ~= "neo-tree"
 end
 
--- Returns the nearest buffer to the left or right in bufferline order
-local function get_nearest_buffer(cur_buf)
-	local bufs = vim.tbl_filter(is_real_buf, vim.api.nvim_list_bufs())
-	if #bufs == 0 then return nil end
-
-	-- find index of current buffer
-	local cur_index
-	for i, b in ipairs(bufs) do
-		if b == cur_buf then
-			cur_index = i
-			break
-		end
-	end
-
-	-- pick left neighbor if exists, else right neighbor
-	if cur_index and cur_index > 1 then
-		return bufs[cur_index - 1]
-	elseif cur_index and cur_index < #bufs then
-		return bufs[cur_index + 1]
-	else
-		return bufs[1]
-	end
+local function neighbour(buf)
+  local bufs = vim.tbl_filter(is_real_buf, vim.api.nvim_list_bufs())
+  for i, b in ipairs(bufs) do
+    if b == buf then
+      return bufs[i - 1] or bufs[i + 1]
+    end
+  end
+  return bufs[1]
 end
 
-function M.smart_close_buffer()
-	local cur_win = vim.api.nvim_get_current_win()
-	local cur_buf = vim.api.nvim_get_current_buf()
-	local cur_name = vim.api.nvim_buf_get_name(cur_buf)
+--- Close a buffer without wrecking the window layout. Never discards changes silently.
+function M.close_buffer(buf)
+  buf = (buf and buf ~= 0) and buf or vim.api.nvim_get_current_buf()
+  if vim.bo[buf].filetype == "neo-tree" then
+    vim.notify("Use <leader>n to close the file tree", vim.log.levels.WARN)
+    return
+  end
 
-	if cur_name:match("neo%-tree") then
-		vim.notify("Use Neo-tree controls to close the sidebar", vim.log.levels.WARN)
-		return
-	end
+  local name = vim.api.nvim_buf_get_name(buf)
+  local force = vim.bo[buf].buftype == "terminal"
 
-	-- push current buffer to closed stack
-	if cur_name ~= "" then
-		table.insert(M.closed_buffers, cur_name)
-	end
+  if vim.bo[buf].modified and not force then
+    local label = name ~= "" and vim.fn.fnamemodify(name, ":t") or "[No Name]"
+    local choice = vim.fn.confirm(("Save changes to %s?"):format(label), "&Yes\n&No\n&Cancel", 3)
+    if choice == 1 then
+      local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+        vim.cmd(name ~= "" and "write" or "confirm write")
+      end)
+      if not ok or vim.bo[buf].modified then
+        vim.notify("Not closed, save failed: " .. tostring(err or ""), vim.log.levels.ERROR)
+        return
+      end
+    elseif choice == 2 then
+      force = true
+    else
+      return
+    end
+  end
 
-	-- pick next buffer to switch to
-	local target_buf = get_nearest_buffer(cur_buf)
+  local target = neighbour(buf) or vim.api.nvim_create_buf(true, false)
+  for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+    vim.api.nvim_win_set_buf(win, target)
+  end
 
-	-- switch to target buffer safely
-	if target_buf then
-		pcall(vim.api.nvim_win_set_buf, cur_win, target_buf)
-	else
-		vim.cmd("enew")
-	end
-
-	-- delete current buffer safely
-	local ok, _ = pcall(vim.api.nvim_buf_delete, cur_buf, {})
-	if not ok then
-		pcall(vim.api.nvim_buf_delete, cur_buf, { force = true })
-	end
-
-	-- ensure Neo-tree did not gain focus accidentally
-	local cur_buf_after = vim.api.nvim_get_current_buf()
-	local cur_name_after = vim.api.nvim_buf_get_name(cur_buf_after)
-	if cur_name_after:match("neo%-tree") then
-		pcall(vim.cmd, "wincmd l")
-		local check_buf = vim.api.nvim_get_current_buf()
-		if vim.api.nvim_buf_get_name(check_buf):match("neo%-tree") then
-			pcall(vim.cmd, "wincmd p")
-		end
-	end
+  if name ~= "" and vim.bo[buf].buftype == "" then
+    table.insert(M.closed_buffers, name)
+  end
+  if vim.api.nvim_buf_is_valid(buf) then
+    local ok, err = pcall(vim.api.nvim_buf_delete, buf, { force = force })
+    if not ok then
+      vim.notify(tostring(err), vim.log.levels.ERROR)
+    end
+  end
 end
 
 function M.reopen_last_closed()
-	local last = table.remove(M.closed_buffers)
-	if last and vim.fn.filereadable(last) == 1 then
-		vim.cmd("edit " .. last)
-	else
-		vim.notify("No recently closed buffer to reopen", vim.log.levels.INFO)
-	end
+  while #M.closed_buffers > 0 do
+    local last = table.remove(M.closed_buffers)
+    if vim.fn.filereadable(last) == 1 then
+      vim.cmd.edit(vim.fn.fnameescape(last))
+      return
+    end
+  end
+  vim.notify("No recently closed buffer to reopen")
 end
 
 return M
-

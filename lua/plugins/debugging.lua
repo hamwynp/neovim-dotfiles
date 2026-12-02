@@ -1,48 +1,51 @@
 return {
   "mfussenegger/nvim-dap",
   dependencies = {
-    {
-      "rcarriga/nvim-dap-ui",
-      dependencies = { "nvim-neotest/nvim-nio" },
-    },
+    { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" } },
     "jay-babu/mason-nvim-dap.nvim",
     "williamboman/mason.nvim",
+    "mfussenegger/nvim-dap-python",
+    "leoluz/nvim-dap-go",
   },
-
   config = function()
-    local dap = require("dap")
-    local dapui = require("dapui")
-    local mason_dap = require("mason-nvim-dap")
+    local dap, dapui = require("dap"), require("dapui")
+    local mason = vim.fn.stdpath("data") .. "/mason"
 
-    -- 🧩 Setup Mason integration
-    mason_dap.setup({
-      ensure_installed = {
-        "python",              -- debugpy
-        "bash",                -- bash-debug-adapter
-        "java-debug-adapter",  -- Java
+    -- C, C++, Rust and Bash adapters + launch configs
+    require("mason-nvim-dap").setup({
+      ensure_installed = {}, -- installs are handled by mason-tool-installer
+      automatic_installation = false,
+      handlers = {
+        function(config)
+          require("mason-nvim-dap").default_setup(config)
+        end,
+        -- configured below or by dedicated plugins
+        python = function() end,
+        delve = function() end,
+        javadbg = function() end,
+        javatest = function() end,
+        js = function() end,
       },
-      automatic_installation = true,
     })
 
-    -- 🚀 Optional: setup handlers manually (since setup_handlers is gone)
-    mason_dap.setup_handlers = nil
-    mason_dap.setup_adapters = nil
-    mason_dap.setup_configurations = nil
+    require("dap-python").setup(mason .. "/packages/debugpy/venv/bin/python")
+    require("dap-go").setup()
 
-    -- If the adapters are installed, mason-nvim-dap automatically registers them.
+    -- JavaScript / TypeScript
+    dap.adapters["pwa-node"] = {
+      type = "server",
+      host = "127.0.0.1", -- "localhost" can resolve to ::1 and miss the server
+      port = "${port}",
+      executable = { command = mason .. "/bin/js-debug-adapter", args = { "${port}", "127.0.0.1" } },
+    }
+    for _, ft in ipairs({ "javascript", "typescript" }) do
+      dap.configurations[ft] = {
+        { type = "pwa-node", request = "launch", name = "Launch file", program = "${file}", cwd = "${workspaceFolder}" },
+        { type = "pwa-node", request = "attach", name = "Attach to process", processId = require("dap.utils").pick_process, cwd = "${workspaceFolder}" },
+      }
+    end
 
-    require("dapui").setup({
-    -- Disable inline text
-    -- This ensures the floating diagnostics only show when you press <leader>dl
-    -- Default values are ok, just override render options
-       render = { 
-         max_type_length = nil,
-         max_value_lines = nil,
-         highlight = "Comment",
-         inline = false,
-       }
-    })
-    -- 🔄 Auto open/close UI with debugging sessions
+    dapui.setup()
     dap.listeners.before.attach.dapui_config = function()
       dapui.open()
     end
@@ -55,5 +58,8 @@ return {
     dap.listeners.before.event_exited.dapui_config = function()
       dapui.close()
     end
+
+    vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DiagnosticError" })
+    vim.fn.sign_define("DapStopped", { text = "▶", texthl = "DiagnosticWarn", linehl = "Visual" })
   end,
 }

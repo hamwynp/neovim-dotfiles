@@ -59,19 +59,6 @@ return {
         map("n", "<leader>ghd", gs.diffthis, "Diff This")
         map("n", "<leader>ghD", function() gs.diffthis("~") end, "Diff This (vs HEAD)")
         map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "Select Hunk")
-
-        -- Optional toggle for sign column (if Snacks plugin is installed)
-        pcall(function()
-          require("snacks").toggle({
-            name = "Git Signs",
-            get = function()
-              return require("gitsigns.config").config.signcolumn
-            end,
-            set = function(state)
-              require("gitsigns").toggle_signs(state)
-            end,
-          }):map("<leader>uG")
-        end)
       end,
     })
   end,

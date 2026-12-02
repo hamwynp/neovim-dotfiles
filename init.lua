@@ -1,16 +1,13 @@
-vim.cmd("set expandtab")
-vim.cmd("set tabstop=2")
-vim.cmd("set softtabstop=2")
-vim.cmd("set shiftwidth=2")
+-- Leaders must be set before plugins load
 vim.g.mapleader = " "
-vim.opt.number = true -- show line numbers
-vim.opt.relativenumber = true -- disable relative numbers
-vim.opt.termguicolors = true
+vim.g.maplocalleader = "\\"
+
+require("config.options")
 vim.cmd.colorscheme("poimandres-darker")
 
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   local lazyrepo = "https://github.com/folke/lazy.nvim.git"
   local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
   if vim.v.shell_error ~= 0 then
@@ -25,13 +22,9 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-local opts = {}
+require("lazy").setup("plugins", {
+  rocks = { enabled = false }, -- no plugin here needs luarocks
+})
 
-require("lazy").setup("plugins")
-
--- load config files
 require("config.keymaps")
 require("config.autocmds")
-require("config.utils")
-require("config.lazy")
-require("config.options")

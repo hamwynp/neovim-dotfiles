@@ -1,69 +1,81 @@
 local utils = require("config.utils")
-local opts = { noremap = true, silent = true }
+local map = function(mode, lhs, rhs, desc, extra)
+  vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", { silent = true, desc = desc }, extra or {}))
+end
 
--- debugging keymaps
-vim.keymap.set("n", "<leader>dt", function()
-  require("dap").toggle_breakpoint()
-end, {})
-vim.keymap.set("n", "<leader>dc", function()
-  require("dap").continue()
-end, {})
+-- Debugging
+local function dap(method)
+  return function()
+    require("dap")[method]()
+  end
+end
+map("n", "<leader>dt", dap("toggle_breakpoint"), "Toggle breakpoint")
+map("n", "<leader>dB", function()
+  require("dap").set_breakpoint(vim.fn.input("Condition: "))
+end, "Conditional breakpoint")
+map("n", "<leader>dc", dap("continue"), "Start / continue")
+map("n", "<leader>di", dap("step_into"), "Step into")
+map("n", "<leader>do", dap("step_over"), "Step over")
+map("n", "<leader>dO", dap("step_out"), "Step out")
+map("n", "<leader>dq", dap("terminate"), "Terminate")
+map("n", "<leader>dr", function()
+  require("dap").repl.toggle()
+end, "Debug REPL")
+map("n", "<leader>du", function()
+  require("dapui").toggle()
+end, "Toggle debug UI")
+map({ "n", "x" }, "<leader>de", function()
+  require("dapui").eval()
+end, "Evaluate expression")
 
--- LSP keymaps
-vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
+-- LSP
+map("n", "K", vim.lsp.buf.hover, "Hover")
+map("n", "gd", vim.lsp.buf.definition, "Go to definition")
+map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
+map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
+map("n", "<leader>cr", vim.lsp.buf.rename, "Rename symbol")
 
--- Diagnostic keymaps
-vim.keymap.set("n", "<leader>dl", vim.diagnostic.open_float, opts)
-vim.keymap.set("n", "<leader>dn", vim.diagnostic.goto_next, opts)
-vim.keymap.set("n", "<leader>dp", vim.diagnostic.goto_prev, opts)
-vim.keymap.set("n", "<leader>dd", vim.diagnostic.setqflist, opts)
+-- Diagnostics
+map("n", "<leader>dl", vim.diagnostic.open_float, "Line diagnostics")
+map("n", "<leader>dn", function()
+  vim.diagnostic.jump({ count = 1, float = true })
+end, "Next diagnostic")
+map("n", "<leader>dp", function()
+  vim.diagnostic.jump({ count = -1, float = true })
+end, "Previous diagnostic")
+map("n", "<leader>dd", vim.diagnostic.setqflist, "Diagnostics to quickfix")
 
--- Neo-tree keymaps
-vim.keymap.set("n", "<leader>n", "<cmd>Neotree toggle<CR>", { noremap = true, silent = true })
+-- Files
+map("n", "<leader>n", "<cmd>Neotree toggle<CR>", "File tree")
+map("n", "<C-s>", "<cmd>write<CR>", "Save")
+map("i", "<C-s>", "<Esc><cmd>write<CR>", "Save")
+map("n", "<A-q>", "<cmd>quit!<CR>", "Force quit window")
+map("n", "<Esc>", "<cmd>nohlsearch<CR><Esc>", "Clear search highlight")
 
--- none-ls keymaps
-vim.keymap.set("n", "<C-S-n>", vim.lsp.buf.format, {})
+-- Comments (built-in gc, with ts-comments)
+for _, lhs in ipairs({ "<C-_>", "<C-/>" }) do
+  map("n", lhs, "gcc", "Toggle comment", { remap = true })
+  map("x", lhs, "gc", "Toggle comment", { remap = true })
+end
 
--- telescope keymaps
-vim.keymap.set("n", "<C-p>", function()
-  require("telescope.builtin").find_files()
-end, {})
-vim.keymap.set("n", "<leader>fg", function()
-  require("telescope.builtin").live_grep()
-end, {})
+-- Buffers
+map("n", "<A-w>", function()
+  utils.close_buffer()
+end, "Close buffer")
+map("n", "<Tab>", "<cmd>BufferLineCycleNext<CR>", "Next buffer")
+map("n", "<S-Tab>", "<cmd>BufferLineCyclePrev<CR>", "Previous buffer")
+map("n", "<C-i>", "<C-i>", "Jump forward") -- keep Ctrl+I separate from Tab
+map("n", "<C-t>", "<cmd>enew<CR>", "New buffer")
+map("n", "<A-t>", utils.reopen_last_closed, "Reopen closed buffer")
 
--- Comment toggling
--- Remap Ctrl+/ to Comment.nvim's built-in gc/gcc mappings so visual selections
--- use the plugin's native operator flow instead of a custom API wrapper.
-vim.keymap.set("n", "<C-_>", "gcc", { remap = true, silent = true, desc = "Toggle comment" })
-vim.keymap.set("x", "<C-_>", "gc", { remap = true, silent = true, desc = "Toggle comment" })
+-- Windows and terminal
+map("n", "<C-h>", "<C-w>h", "Window left")
+map("n", "<C-j>", "<C-w>j", "Window down")
+map("n", "<C-k>", "<C-w>k", "Window up")
+map("n", "<C-l>", "<C-w>l", "Window right")
+map("t", "<Esc><Esc>", [[<C-\><C-n>]], "Leave terminal mode")
 
--- Keep the literal Ctrl+/ mapping as an alias for UIs that distinguish it.
-vim.keymap.set("n", "<C-/>", "gcc", { remap = true, silent = true, desc = "Toggle comment" })
-vim.keymap.set("x", "<C-/>", "gc", { remap = true, silent = true, desc = "Toggle comment" })
-
--- nvim keymaps
-vim.keymap.set("n", "<C-s>", ":w<CR>", { silent = true })
-vim.keymap.set("n", "<A-q>", ":q!<CR>", { silent = true })
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR><Esc>')
-
--- bufferline keymaps
-vim.keymap.set("n", "<A-w>", function()
-  utils.smart_close_buffer()
-end, { desc = "Smart close buffer" })
-
--- Linear buffer navigation (Firefox-style)
-vim.keymap.set("n", "<Tab>", ":BufferLineCycleNext<CR>", { silent = true })
-vim.keymap.set("n", "<S-Tab>", ":BufferLineCyclePrev<CR>", { silent = true })
-
--- New/closed buffers
-vim.keymap.set("n", "<C-t>", ":enew<CR>", { silent = true })
-vim.keymap.set("n", "<S-t>", function()
-  utils.reopen_last_closed()
-end, { desc = "Reopen last closed buffer" })
-
--- Live server keymaps
-vim.keymap.set("n", "<leader>ls", "<cmd>LiveServerStart<cr>", { desc = "Start live server", silent = true })
-vim.keymap.set("n", "<leader>lq", "<cmd>LiveServerStop<cr>", { desc = "Stop live server", silent = true })
+-- Live server
+map("n", "<leader>ls", "<cmd>LiveServerStart<CR>", "Start live server")
+map("n", "<leader>lq", "<cmd>LiveServerStop<CR>", "Stop live server")
+map("n", "<leader>lg", "<cmd>LazyGit<CR>", "LazyGit")

@@ -15,6 +15,7 @@ return {
     local opts = {
       options = {
         mode = "buffers",
+        diagnostics = "nvim_lsp",
         show_buffer_close_icons = false,
         show_close_icon = false,
         separator_style = "slant",
@@ -48,10 +49,10 @@ return {
 
         -- mouse close
         close_command = function(n)
-          vim.cmd("bdelete " .. n)
+          require("config.utils").close_buffer(n)
         end,
         right_mouse_command = function(n)
-          vim.cmd("bdelete " .. n)
+          require("config.utils").close_buffer(n)
         end,
       },
     }
