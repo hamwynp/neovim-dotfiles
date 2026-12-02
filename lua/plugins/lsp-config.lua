@@ -14,7 +14,6 @@ return {
       "neovim/nvim-lspconfig",
     },
     config = function()
-      require("mason").setup()
       require("mason-lspconfig").setup({
         ensure_installed = {
           "lua_ls",
@@ -23,8 +22,13 @@ return {
           "html",
           "cssls",
           "emmet_ls",
-        },
-      })
+          "pyright",
+          "bashls",
+          "gopls",
+          "marksman",
+          "jsonls",
+          "jdtls",
+        },      })
     end,
   },
   {
@@ -152,16 +156,19 @@ return {
       }
       vim.lsp.enable("jdtls")
 
+      -- 🧩 Same capabilities for Mason-installed servers without custom settings.
+      -- They pick up Mason binaries automatically once ensure_installed above installs them.
+      for _, server in ipairs({ "pyright", "bashls", "gopls", "marksman", "jsonls" }) do
+        vim.lsp.config[server] = { capabilities = capabilities }
+        vim.lsp.enable(server)
+      end
+
       -- ⚙️ Diagnostics
       vim.diagnostic.config({
-        virtual_text = false,
+        virtual_text = { prefix = "●", spacing = 2 },
         signs = true,
         severity_sort = true,
-        underline = {
-          severity = {
-            min = vim.diagnostic.severity.ERROR,
-          },
-        },
+        underline = true,
         float = { border = "rounded" },
       })
     end,

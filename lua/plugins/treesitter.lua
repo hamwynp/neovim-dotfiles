@@ -6,9 +6,26 @@ return {
 		local ts = require("nvim-treesitter")
 		local languages = {
 			"html",
+			"css",
+			"javascript",
+			"typescript",
+			"tsx",
+			"json",
+			"lua",
+			"vim",
+			"vimdoc",
+			"bash",
+			"python",
+			"go",
+			"java",
 			"markdown",
 			"markdown_inline",
 			"yaml",
+			"toml",
+			"regex",
+			"comment",
+			"diff",
+			"gitcommit",
 		}
 
 		ts.setup({})
