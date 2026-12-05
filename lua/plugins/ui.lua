@@ -1,5 +1,5 @@
 -- snacks.nvim: animations and small UI pieces in one plugin
--- (smooth scrolling, animated indent guides, notifications, dashboard, vim.ui.input, toggles)
+-- (smooth scrolling, animated indent guides, notifications, vim.ui.input, toggles)
 return {
   "folke/snacks.nvim",
   priority = 1000,
@@ -26,27 +26,7 @@ return {
       notification = { wo = { wrap = true } },
       input = { relative = "cursor", row = -3, col = 0 },
     },
-    dashboard = {
-      preset = {
-        keys = {
-          { icon = " ", key = "f", desc = "Find file", action = ":Telescope find_files" },
-          { icon = " ", key = "r", desc = "Recent files", action = ":Telescope oldfiles" },
-          { icon = " ", key = "g", desc = "Search text", action = ":Telescope live_grep" },
-          { icon = " ", key = "n", desc = "New file", action = ":ene | startinsert" },
-          { icon = " ", key = "s", desc = "Restore session", section = "session" },
-          { icon = " ", key = "c", desc = "Config", action = ":Telescope find_files cwd=" .. vim.fn.stdpath("config") },
-          { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
-          { icon = " ", key = "m", desc = "Mason", action = ":Mason" },
-          { icon = " ", key = "q", desc = "Quit", action = ":qa" },
-        },
-      },
-      sections = {
-        { section = "header" },
-        { section = "keys", gap = 1, padding = 1 },
-        { icon = " ", title = "Recent in this folder", section = "recent_files", cwd = true, limit = 6, indent = 2, padding = 1 },
-        { section = "startup" },
-      },
-    },
+    dashboard = { enabled = false }, -- no start screen; nvim opens on an empty buffer
   },
   keys = {
     { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss notifications" },

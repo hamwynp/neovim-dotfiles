@@ -62,6 +62,19 @@ function M.close_buffer(buf)
   end
 end
 
+--- Anthropic API key for minuet (AI completion), or nil when none is set up
+function M.minuet_key()
+  local env = vim.env.MINUET_ANTHROPIC_API_KEY
+  if env and env ~= "" then
+    return env
+  end
+  local file = vim.fn.expand("~/.config/anthropic/minuet-key")
+  if vim.fn.filereadable(file) == 1 then
+    local key = vim.trim(vim.fn.readfile(file)[1] or "")
+    return key ~= "" and key or nil
+  end
+end
+
 function M.reopen_last_closed()
   while #M.closed_buffers > 0 do
     local last = table.remove(M.closed_buffers)
