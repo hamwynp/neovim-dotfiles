@@ -74,6 +74,7 @@ return {
   lazy = false,
   keys = {
     { "<A-s>", run_file, desc = "Run current file" },
+    { "<C-\\>", "<Esc><cmd>ToggleTerm<CR>", mode = "x", desc = "Toggle terminal" },
   },
   opts = {
     open_mapping = [[<C-\>]],
