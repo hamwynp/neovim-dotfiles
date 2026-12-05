@@ -50,9 +50,7 @@ return {
           cpp = { "clang_format" },
           sh = { "shfmt" },
           bash = { "shfmt" },
-          go = { "goimports", "gofumpt" },
           java = { "google-java-format" },
-          rust = { "rustfmt" },
           vhdl = { "vsg" },
           tex = { "latexindent" },
         },
@@ -76,18 +74,14 @@ return {
   },
   {
     "mfussenegger/nvim-lint",
-    event = { "BufReadPost", "BufNewFile" },
+    ft = "java",
     config = function()
-      -- shell is already linted by bashls (shellcheck) and python by ruff
+      -- shell is already linted by bashls (shellcheck) and python by ruff;
+      -- nvim-lint only runs checkstyle for Java projects that ship a checkstyle.xml
       local lint = require("lint")
-      lint.linters_by_ft = { go = { "golangcilint" } }
       vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
         group = vim.api.nvim_create_augroup("user_lint", { clear = true }),
         callback = function(args)
-          if vim.bo[args.buf].filetype == "go" and not vim.fs.root(args.buf, "go.mod") then
-            return
-          end
-          lint.try_lint()
           -- checkstyle only for projects that ship their own rules
           if vim.bo[args.buf].filetype == "java" then
             local root = vim.fs.root(args.buf, "checkstyle.xml")

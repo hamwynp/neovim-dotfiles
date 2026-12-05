@@ -7,7 +7,7 @@ return {
     local ts = require("nvim-treesitter")
     local languages = {
       "html", "css", "javascript", "typescript", "tsx", "json", "lua", "vim", "vimdoc",
-      "bash", "python", "go", "gomod", "java", "c", "cpp", "rust", "vhdl", "make", "cmake",
+      "bash", "python", "java", "c", "cpp", "vhdl", "make", "cmake",
       "sql", "dockerfile", "markdown", "markdown_inline", "yaml", "toml", "regex",
       "comment", "diff", "gitcommit", "git_rebase", "gitignore", "query", "luadoc", "jsdoc",
       "scss", "xml", "ini", "csv", "printf", "latex",

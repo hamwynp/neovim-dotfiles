@@ -11,16 +11,16 @@ return {
     lazy = false,
     opts = {
       ensure_installed = {
-        -- language servers (clangd comes from the system, rust-analyzer from rustup)
+        -- language servers (clangd comes from the system)
         "lua-language-server", "typescript-language-server", "texlab", "html-lsp", "css-lsp",
-        "emmet-ls", "pyright", "ruff", "bash-language-server", "gopls", "marksman", "json-lsp",
+        "emmet-ls", "pyright", "ruff", "bash-language-server", "marksman", "json-lsp",
         "rust_hdl", "jdtls",
         -- debuggers
-        "debugpy", "bash-debug-adapter", "codelldb", "delve", "js-debug-adapter",
+        "debugpy", "bash-debug-adapter", "codelldb", "js-debug-adapter",
         "java-debug-adapter", "java-test",
         -- formatters and linters
         "stylua", "prettier", "shfmt", "shellcheck", "google-java-format", "checkstyle",
-        "gofumpt", "goimports", "golangci-lint", "vhdl-style-guide",
+        "vhdl-style-guide",
       },
     },
   },
@@ -52,10 +52,10 @@ return {
         end,
       })
 
-      -- jdtls is started by nvim-jdtls, rust-analyzer by rustaceanvim (see languages.lua)
+      -- jdtls is started by nvim-jdtls (see languages.lua)
       vim.lsp.enable({
         "lua_ls", "ts_ls", "texlab", "html", "cssls", "emmet_ls", "pyright", "ruff",
-        "bashls", "gopls", "marksman", "jsonls", "clangd", "vhdl_ls",
+        "bashls", "marksman", "jsonls", "clangd", "vhdl_ls",
       })
 
       vim.diagnostic.config({

@@ -1,68 +1,31 @@
--- AI code completion with Claude (minuet-ai.nvim)
---
--- Key: put your Anthropic API key in ~/.config/anthropic/minuet-key (chmod 600),
--- or export MINUET_ANTHROPIC_API_KEY. A separate name on purpose: a global
--- ANTHROPIC_API_KEY would also be picked up by Claude Code.
---
--- Usage (insert mode):
---   <A-y>       ask Claude now, results in the completion menu
---   <A-]>/<A-[> ask Claude now / cycle suggestions as inline ghost text
---   <A-l>       accept the whole ghost suggestion, <A-L> one line, <A-w> one word
---   <A-e>       dismiss
--- <leader>uA toggles automatic ghost suggestions while you type (this buffer).
--- Nothing is sent automatically until you toggle it on. Restart nvim after adding the key.
-
+-- Claude Code inside Neovim (claudecode.nvim). Uses your normal `claude` login, no API key.
+--   <leader>ac  open / close Claude in a split on the right
+--   <leader>as  (visual) send the selection to Claude; in neo-tree/oil: add that file
+--   <leader>ab  add the current file to Claude's context
+--   When Claude proposes an edit it opens as a diff: <leader>aa accept, <leader>ad reject.
+-- Running `claude` in another terminal also works: type /ide there and pick Neovim.
 return {
-  "milanglacier/minuet-ai.nvim",
-  cond = function()
-    return require("config.utils").minuet_key() ~= nil -- not loaded at all without a key
-  end,
-  dependencies = { "nvim-lua/plenary.nvim" },
-  event = "InsertEnter",
-  cmd = "Minuet",
-  keys = {
-    { "<leader>uA", "<cmd>Minuet virtualtext toggle<CR>", desc = "Toggle AI suggestions (buffer)" },
-  },
+  "coder/claudecode.nvim",
+  dependencies = { "folke/snacks.nvim" },
   opts = {
-    provider = "claude",
-    n_completions = 1, -- one suggestion per request keeps cost down
-    context_window = 12000, -- characters of surrounding code sent with each request
-    request_timeout = 6,
-    throttle = 1500,
-    debounce = 500,
-    notify = "warn",
-    provider_options = {
-      claude = {
-        model = "claude-opus-5-5",
-        api_key = function()
-          return require("config.utils").minuet_key()
-        end,
-        max_tokens = 1024, -- room for its (adaptive) thinking plus the completion
-        stream = true,
-        optional = {
-          output_config = { effort = "low" }, -- quick answers; completions don't need deep reasoning
-          fallbacks = "default", -- if Opus declines, the API retries on a suitable model
-        },
-        transform = {
-          function(data)
-            data.headers["anthropic-beta"] = "server-side-fallback-2026-07-01"
-            return data
-          end,
-        },
-      },
-    },
-    virtualtext = {
-      auto_trigger_ft = {}, -- off until <leader>uA
-      show_on_completion_menu = false,
-      keymap = {
-        accept = "<A-l>",
-        accept_line = "<A-L>",
-        accept_word = "<A-w>",
-        next = "<A-]>",
-        prev = "<A-[>",
-        dismiss = "<A-e>",
-      },
-    },
-    blink = { enable_auto_complete = false }, -- only on <A-y>
+    terminal = { split_side = "right", split_width_percentage = 0.38 },
+    diff_opts = { layout = "vertical", open_in_new_tab = false },
+  },
+  cmd = {
+    "ClaudeCode", "ClaudeCodeFocus", "ClaudeCodeSelectModel", "ClaudeCodeAdd", "ClaudeCodeSend",
+    "ClaudeCodeTreeAdd", "ClaudeCodeStatus", "ClaudeCodeStart", "ClaudeCodeStop", "ClaudeCodeOpen",
+    "ClaudeCodeClose", "ClaudeCodeDiffAccept", "ClaudeCodeDiffDeny", "ClaudeCodeCloseAllDiffs",
+  },
+  keys = {
+    { "<leader>ac", "<cmd>ClaudeCode<CR>", desc = "Toggle Claude" },
+    { "<leader>af", "<cmd>ClaudeCodeFocus<CR>", desc = "Focus Claude" },
+    { "<leader>ar", "<cmd>ClaudeCode --resume<CR>", desc = "Resume a past Claude chat" },
+    { "<leader>aC", "<cmd>ClaudeCode --continue<CR>", desc = "Continue last Claude chat" },
+    { "<leader>am", "<cmd>ClaudeCodeSelectModel<CR>", desc = "Pick Claude model" },
+    { "<leader>ab", "<cmd>ClaudeCodeAdd %<CR>", desc = "Add current file" },
+    { "<leader>as", "<cmd>ClaudeCodeSend<CR>", mode = "x", desc = "Send selection to Claude" },
+    { "<leader>as", "<cmd>ClaudeCodeTreeAdd<CR>", desc = "Add file to Claude", ft = { "neo-tree", "oil" } },
+    { "<leader>aa", "<cmd>ClaudeCodeDiffAccept<CR>", desc = "Accept Claude's edit" },
+    { "<leader>ad", "<cmd>ClaudeCodeDiffDeny<CR>", desc = "Reject Claude's edit" },
   },
 }

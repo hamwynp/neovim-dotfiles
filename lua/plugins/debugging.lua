@@ -5,13 +5,12 @@ return {
     "jay-babu/mason-nvim-dap.nvim",
     "williamboman/mason.nvim",
     "mfussenegger/nvim-dap-python",
-    "leoluz/nvim-dap-go",
   },
   config = function()
     local dap, dapui = require("dap"), require("dapui")
     local mason = vim.fn.stdpath("data") .. "/mason"
 
-    -- C, C++, Rust and Bash adapters + launch configs
+    -- C, C++ and Bash adapters + launch configs
     require("mason-nvim-dap").setup({
       ensure_installed = {}, -- installs are handled by mason-tool-installer
       automatic_installation = false,
@@ -21,7 +20,6 @@ return {
         end,
         -- configured below or by dedicated plugins
         python = function() end,
-        delve = function() end,
         javadbg = function() end,
         javatest = function() end,
         js = function() end,
@@ -29,7 +27,6 @@ return {
     })
 
     require("dap-python").setup(mason .. "/packages/debugpy/venv/bin/python")
-    require("dap-go").setup()
 
     -- JavaScript / TypeScript
     dap.adapters["pwa-node"] = {

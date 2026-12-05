@@ -11,10 +11,8 @@ return {
     "nvim-lua/plenary.nvim",
     "nvim-treesitter/nvim-treesitter",
     "nvim-neotest/neotest-python",
-    { "fredrikaverpil/neotest-golang", version = "*" },
     "marilari88/neotest-vitest",
     "nvim-neotest/neotest-jest",
-    "mrcjkb/rustaceanvim",
   },
   keys = {
     { "<leader>tr", nt(function(n) n.run.run() end), desc = "Run nearest test" },
@@ -41,10 +39,8 @@ return {
     require("neotest").setup({
       adapters = {
         require("neotest-python"),
-        require("neotest-golang")({}),
         require("neotest-vitest"),
         require("neotest-jest")({}),
-        require("rustaceanvim.neotest"),
       },
     })
   end,

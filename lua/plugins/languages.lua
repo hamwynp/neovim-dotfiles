@@ -78,10 +78,4 @@ return {
       end
     end,
   },
-  {
-    "mrcjkb/rustaceanvim",
-    version = "*",
-    lazy = false, -- the plugin lazy-loads itself
-    dependencies = { "saghen/blink.cmp" },
-  },
 }

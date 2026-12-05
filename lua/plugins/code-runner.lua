@@ -12,20 +12,11 @@ local function command_for(ft)
     return ("%s -g -Wall -I %s %s -o %s && %s"):format(cc, vim.fn.shellescape(dir), f, out, out)
   end
 
-  if ft == "rust" then
-    local cargo = vim.fs.root(file, "Cargo.toml")
-    if cargo then
-      return "cargo run", cargo
-    end
-    return ("rustc -g %s -o %s && %s"):format(f, out, out), dir
-  end
-
   local cmd = ({
     python = "python3 -u " .. f,
     javascript = "node " .. f,
     typescript = "node " .. f,
     java = "java " .. f,
-    go = "go run " .. f,
     sh = "bash " .. f,
     bash = "bash " .. f,
     lua = "nvim -l " .. f,
