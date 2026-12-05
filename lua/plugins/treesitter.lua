@@ -9,7 +9,8 @@ return {
       "html", "css", "javascript", "typescript", "tsx", "json", "lua", "vim", "vimdoc",
       "bash", "python", "go", "gomod", "java", "c", "cpp", "rust", "vhdl", "make", "cmake",
       "sql", "dockerfile", "markdown", "markdown_inline", "yaml", "toml", "regex",
-      "comment", "diff", "gitcommit",
+      "comment", "diff", "gitcommit", "git_rebase", "gitignore", "query", "luadoc", "jsdoc",
+      "scss", "xml", "ini", "csv", "printf", "latex",
     }
     ts.setup({})
     local installed = ts.get_installed("parsers")
@@ -25,8 +26,16 @@ return {
     vim.api.nvim_create_autocmd("FileType", {
       group = vim.api.nvim_create_augroup("user_treesitter", { clear = true }),
       callback = function(args)
-        if args.match ~= "tex" and args.match ~= "plaintex" then
-          pcall(vim.treesitter.start, args.buf)
+        if args.match == "tex" or args.match == "plaintex" then
+          return
+        end
+        if pcall(vim.treesitter.start, args.buf) then
+          -- folds follow the syntax tree (za toggle, zc close, zR open all)
+          local win = vim.fn.bufwinid(args.buf)
+          if win ~= -1 then
+            vim.wo[win][0].foldmethod = "expr"
+            vim.wo[win][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+          end
         end
       end,
     })

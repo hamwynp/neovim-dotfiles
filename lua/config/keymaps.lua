@@ -29,7 +29,11 @@ map({ "n", "x" }, "<leader>de", function()
 end, "Evaluate expression")
 
 -- LSP
-map("n", "K", vim.lsp.buf.hover, "Hover")
+map("n", "K", function()
+  vim.lsp.buf.hover({ border = "rounded" })
+end, "Hover")
+-- built in since 0.11: grn rename, gra code action, grr references, gri implementation,
+-- grt type definition, gO document symbols
 map("n", "gd", vim.lsp.buf.definition, "Go to definition")
 map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
 map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
@@ -75,7 +79,44 @@ map("n", "<C-k>", "<C-w>k", "Window up")
 map("n", "<C-l>", "<C-w>l", "Window right")
 map("t", "<Esc><Esc>", [[<C-\><C-n>]], "Leave terminal mode")
 
+map("n", "<C-Up>", "<cmd>resize +2<CR>", "Taller window")
+map("n", "<C-Down>", "<cmd>resize -2<CR>", "Shorter window")
+map("n", "<C-Left>", "<cmd>vertical resize -2<CR>", "Narrower window")
+map("n", "<C-Right>", "<cmd>vertical resize +2<CR>", "Wider window")
+map("n", "<leader>-", "<C-w>s", "Split below")
+map("n", "<leader>|", "<C-w>v", "Split right")
+map("n", "<leader>wd", "<C-w>c", "Close window")
+map("n", "<leader>wo", "<C-w>o", "Close other windows")
+map("n", "<leader>w=", "<C-w>=", "Equalize windows")
+
+-- More buffers
+map("n", "<leader>bd", function()
+  utils.close_buffer()
+end, "Close buffer")
+map("n", "<leader>bo", "<cmd>BufferLineCloseOthers<CR>", "Close other buffers")
+map("n", "<leader>bp", "<cmd>BufferLineTogglePin<CR>", "Pin buffer")
+map("n", "<leader>bb", "<cmd>BufferLinePick<CR>", "Pick buffer")
+map("n", "<leader>b<", "<cmd>BufferLineMovePrev<CR>", "Move buffer left")
+map("n", "<leader>b>", "<cmd>BufferLineMoveNext<CR>", "Move buffer right")
+
+-- Editing
+-- j / k move by screen line on wrapped text (counts like 5j still use real lines)
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", "Down", { expr = true })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", "Up", { expr = true })
+map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<CR>==", "Move line down")
+map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<CR>==", "Move line up")
+map("i", "<A-j>", "<Esc><cmd>move .+1<CR>==gi", "Move line down")
+map("i", "<A-k>", "<Esc><cmd>move .-2<CR>==gi", "Move line up")
+map("x", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<CR>gv=gv", "Move selection down")
+map("x", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<CR>gv=gv", "Move selection up")
+map("x", "<", "<gv", "Indent left")
+map("x", ">", ">gv", "Indent right")
+map("x", "<C-s>", "<Esc><cmd>write<CR>", "Save")
+map("n", "<leader>U", function()
+  vim.cmd.packadd("nvim.undotree")
+  vim.cmd("Undotree")
+end, "Undo tree")
+
 -- Live server
 map("n", "<leader>ls", "<cmd>LiveServerStart<CR>", "Start live server")
 map("n", "<leader>lq", "<cmd>LiveServerStop<CR>", "Stop live server")
-map("n", "<leader>lg", "<cmd>LazyGit<CR>", "LazyGit")

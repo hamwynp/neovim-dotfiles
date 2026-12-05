@@ -24,6 +24,15 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("plugins", {
   rocks = { enabled = false }, -- no plugin here needs luarocks
+  install = { colorscheme = { "poimandres-darker" } },
+  checker = { enabled = true, notify = false, frequency = 86400 }, -- daily, shown as a count in :Lazy
+  change_detection = { notify = false },
+  ui = { border = "rounded", backdrop = 100 },
+  performance = {
+    rtp = {
+      disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+    },
+  },
 })
 
 require("config.keymaps")

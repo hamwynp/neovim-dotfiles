@@ -60,10 +60,19 @@ return {
 
       vim.diagnostic.config({
         virtual_text = { prefix = "●", spacing = 2 },
-        signs = true,
+        virtual_lines = false, -- <leader>uv toggles full multi-line messages
+        signs = {
+          text = {
+            [vim.diagnostic.severity.ERROR] = " ",
+            [vim.diagnostic.severity.WARN] = " ",
+            [vim.diagnostic.severity.INFO] = " ",
+            [vim.diagnostic.severity.HINT] = "󰌵 ",
+          },
+        },
         severity_sort = true,
         underline = true,
-        float = { border = "rounded" },
+        update_in_insert = false,
+        float = { border = "rounded", source = "if_many" },
       })
     end,
   },

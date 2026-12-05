@@ -11,8 +11,15 @@ return {
       ["<C-f>"] = { "scroll_documentation_down", "fallback" },
     },
     completion = {
-      menu = { border = "rounded" },
-      documentation = { auto_show = true, window = { border = "rounded" } },
+      menu = {
+        border = "rounded",
+        draw = {
+          treesitter = { "lsp" }, -- colour the labels like real code
+          columns = { { "kind_icon" }, { "label", "label_description", gap = 1 }, { "source_name" } },
+        },
+      },
+      documentation = { auto_show = true, auto_show_delay_ms = 200, window = { border = "rounded" } },
+      ghost_text = { enabled = true }, -- preview the selected item inline
     },
     signature = { enabled = true, window = { border = "rounded" } },
     cmdline = { completion = { menu = { auto_show = true } } },

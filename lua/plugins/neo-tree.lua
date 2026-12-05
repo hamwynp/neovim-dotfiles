@@ -9,7 +9,7 @@ return {
   lazy = false,
   config = function()
     require("neo-tree").setup({
-      close_if_last_window = false,
+      close_if_last_window = true, -- don't leave a lone tree after :q,
       filesystem = {
         bind_to_cwd = true,
         use_libuv_file_watcher = true,
@@ -22,6 +22,11 @@ return {
       window = {
         position = "left",
         width = 32,
+        mappings = { ["<space>"] = "none" }, -- keep <leader> working inside the tree
+      },
+      default_component_configs = {
+        indent = { with_expanders = true },
+        git_status = { symbols = { unstaged = "󰄱", staged = "󰱒" } },
       },
     })
   end,
