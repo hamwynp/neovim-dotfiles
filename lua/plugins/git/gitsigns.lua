@@ -23,9 +23,7 @@ return {
       on_attach = function(buffer)
         local gs = package.loaded.gitsigns
 
-        local function map(mode, l, r, desc)
-          vim.keymap.set(mode, l, r, { buffer = buffer, desc = desc, silent = true })
-        end
+        local function map(mode, l, r, desc) vim.keymap.set(mode, l, r, { buffer = buffer, desc = desc, silent = true }) end
 
         -- Navigation
         map("n", "]h", function()
@@ -64,4 +62,3 @@ return {
     })
   end,
 }
-

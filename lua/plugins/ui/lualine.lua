@@ -2,9 +2,7 @@
 local function lsp_names()
   local names = {}
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
-    if client.name ~= "render-markdown" then
-      table.insert(names, client.name)
-    end
+    if client.name ~= "render-markdown" then table.insert(names, client.name) end
   end
   return #names > 0 and (" " .. table.concat(names, " ")) or ""
 end

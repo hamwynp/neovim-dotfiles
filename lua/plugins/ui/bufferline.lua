@@ -16,9 +16,7 @@ return {
   },
   config = function()
     local ok, bufferline = pcall(require, "bufferline")
-    if not ok then
-      return
-    end
+    if not ok then return end
 
     local devicons = require("nvim-web-devicons")
 
@@ -33,12 +31,8 @@ return {
 
         diagnostics_indicator = function(_, _, diag)
           local ret = ""
-          if diag.error then
-            ret = ret .. " " .. diag.error .. " "
-          end
-          if diag.warning then
-            ret = ret .. " " .. diag.warning
-          end
+          if diag.error then ret = ret .. " " .. diag.error .. " " end
+          if diag.warning then ret = ret .. " " .. diag.warning end
           return vim.trim(ret)
         end,
 
@@ -58,12 +52,8 @@ return {
         end,
 
         -- mouse close
-        close_command = function(n)
-          require("config.utils").close_buffer(n)
-        end,
-        right_mouse_command = function(n)
-          require("config.utils").close_buffer(n)
-        end,
+        close_command = function(n) require("config.utils").close_buffer(n) end,
+        right_mouse_command = function(n) require("config.utils").close_buffer(n) end,
       },
     }
 

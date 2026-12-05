@@ -1,7 +1,5 @@
 local function nt(fn)
-  return function()
-    fn(require("neotest"))
-  end
+  return function() fn(require("neotest")) end
 end
 
 return {
@@ -27,12 +25,8 @@ return {
     -- side and 127.0.0.1 on the other ("connection refused"). Pin it to IPv4.
     local serverstart = vim.fn.serverstart
     vim.fn.serverstart = function(address)
-      if address == "localhost:0" then
-        address = "127.0.0.1:0"
-      end
-      if address then
-        return serverstart(address)
-      end
+      if address == "localhost:0" then address = "127.0.0.1:0" end
+      if address then return serverstart(address) end
       return serverstart()
     end
 

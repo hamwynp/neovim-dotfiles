@@ -2,9 +2,7 @@
 -- Same keys telescope used. Inside the picker: <C-j>/<C-k> move, <Esc> closes,
 -- <Tab> marks several items, <C-q> sends the results to the quickfix list.
 local function pick(source, opts)
-  return function()
-    Snacks.picker[source](opts)
-  end
+  return function() Snacks.picker[source](opts) end
 end
 
 return {

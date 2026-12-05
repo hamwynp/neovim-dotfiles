@@ -19,19 +19,54 @@ return {
     },
     routes = {
       -- hide "written", "x lines yanked", "N fewer lines" and similar chatter
-      { filter = { event = "msg_show", any = { { find = "%d+L, %d+B" }, { find = "; after #%d+" }, { find = "; before #%d+" }, { find = "%d fewer lines" }, { find = "%d more lines" } } }, opts = { skip = true } },
+      {
+        filter = {
+          event = "msg_show",
+          any = {
+            { find = "%d+L, %d+B" },
+            { find = "; after #%d+" },
+            { find = "; before #%d+" },
+            { find = "%d fewer lines" },
+            { find = "%d more lines" },
+          },
+        },
+        opts = { skip = true },
+      },
     },
     presets = {
-      bottom_search = true,         -- / and ? stay at the bottom
-      command_palette = true,       -- : popup and completion menu together
+      bottom_search = true, -- / and ? stay at the bottom
+      command_palette = true, -- : popup and completion menu together
       long_message_to_split = true, -- long messages open in a split
       lsp_doc_border = true,
     },
   },
   keys = {
     { "<leader>fm", "<cmd>Noice history<CR>", desc = "Message history" },
-    { "<S-Enter>", function() require("noice").redirect(vim.fn.getcmdline()) end, mode = "c", desc = "Send command output to a split" },
-    { "<C-f>", function() if not require("noice.lsp").scroll(4) then return "<C-f>" end end, mode = { "n", "s" }, silent = true, expr = true, desc = "Scroll hover down" },
-    { "<C-b>", function() if not require("noice.lsp").scroll(-4) then return "<C-b>" end end, mode = { "n", "s" }, silent = true, expr = true, desc = "Scroll hover up" },
+    {
+      "<S-Enter>",
+      function() require("noice").redirect(vim.fn.getcmdline()) end,
+      mode = "c",
+      desc = "Send command output to a split",
+    },
+    {
+      "<C-f>",
+      function()
+        if not require("noice.lsp").scroll(4) then return "<C-f>" end
+      end,
+      mode = { "n", "s" },
+      silent = true,
+      expr = true,
+      desc = "Scroll hover down",
+    },
+    {
+      "<C-b>",
+      function()
+        if not require("noice.lsp").scroll(-4) then return "<C-b>" end
+      end,
+      mode = { "n", "s" },
+      silent = true,
+      expr = true,
+      desc = "Scroll hover up",
+    },
   },
 }

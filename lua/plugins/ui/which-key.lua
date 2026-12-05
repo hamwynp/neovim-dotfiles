@@ -20,9 +20,7 @@ local function show_all_keymaps()
 
   local ok, err = pcall(require("which-key").show, { global = true })
   state.check, keys.scroll_down, keys.scroll_up = check, down, up
-  if not ok then
-    error(err)
-  end
+  if not ok then error(err) end
 end
 
 return {

@@ -1,7 +1,5 @@
 local function dap(method)
-  return function()
-    require("dap")[method]()
-  end
+  return function() require("dap")[method]() end
 end
 
 -- Debugger: breakpoints, stepping, variable inspection (<leader>d...)
@@ -11,9 +9,7 @@ return {
     { "<leader>dt", dap("toggle_breakpoint"), desc = "Toggle breakpoint" },
     {
       "<leader>dB",
-      function()
-        require("dap").set_breakpoint(vim.fn.input("Condition: "))
-      end,
+      function() require("dap").set_breakpoint(vim.fn.input("Condition: ")) end,
       desc = "Conditional breakpoint",
     },
     { "<leader>dc", dap("continue"), desc = "Start / continue" },
@@ -40,9 +36,7 @@ return {
       ensure_installed = {}, -- installs are handled by mason-tool-installer
       automatic_installation = false,
       handlers = {
-        function(config)
-          require("mason-nvim-dap").default_setup(config)
-        end,
+        function(config) require("mason-nvim-dap").default_setup(config) end,
         -- configured below or by dedicated plugins
         python = function() end,
         javadbg = function() end,
@@ -62,24 +56,28 @@ return {
     }
     for _, ft in ipairs({ "javascript", "typescript" }) do
       dap.configurations[ft] = {
-        { type = "pwa-node", request = "launch", name = "Launch file", program = "${file}", cwd = "${workspaceFolder}" },
-        { type = "pwa-node", request = "attach", name = "Attach to process", processId = require("dap.utils").pick_process, cwd = "${workspaceFolder}" },
+        {
+          type = "pwa-node",
+          request = "launch",
+          name = "Launch file",
+          program = "${file}",
+          cwd = "${workspaceFolder}",
+        },
+        {
+          type = "pwa-node",
+          request = "attach",
+          name = "Attach to process",
+          processId = require("dap.utils").pick_process,
+          cwd = "${workspaceFolder}",
+        },
       }
     end
 
     dapui.setup()
-    dap.listeners.before.attach.dapui_config = function()
-      dapui.open()
-    end
-    dap.listeners.before.launch.dapui_config = function()
-      dapui.open()
-    end
-    dap.listeners.before.event_terminated.dapui_config = function()
-      dapui.close()
-    end
-    dap.listeners.before.event_exited.dapui_config = function()
-      dapui.close()
-    end
+    dap.listeners.before.attach.dapui_config = function() dapui.open() end
+    dap.listeners.before.launch.dapui_config = function() dapui.open() end
+    dap.listeners.before.event_terminated.dapui_config = function() dapui.close() end
+    dap.listeners.before.event_exited.dapui_config = function() dapui.close() end
 
     vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DiagnosticError" })
     vim.fn.sign_define("DapStopped", { text = "▶", texthl = "DiagnosticWarn", linehl = "Visual" })

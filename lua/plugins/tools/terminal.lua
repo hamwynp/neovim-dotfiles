@@ -31,20 +31,12 @@ end
 
 local function run_file()
   local ft = vim.bo.filetype
-  if ft == "tex" then
-    return vim.cmd("VimtexCompile")
-  end
-  if vim.api.nvim_buf_get_name(0) == "" then
-    return vim.notify("Save the file first", vim.log.levels.WARN)
-  end
+  if ft == "tex" then return vim.cmd("VimtexCompile") end
+  if vim.api.nvim_buf_get_name(0) == "" then return vim.notify("Save the file first", vim.log.levels.WARN) end
   local cmd, dir = command_for(ft)
-  if not cmd then
-    return vim.notify("No runner defined for " .. ft, vim.log.levels.WARN)
-  end
+  if not cmd then return vim.notify("No runner defined for " .. ft, vim.log.levels.WARN) end
   vim.cmd("silent update")
-  if runner then
-    runner:shutdown()
-  end
+  if runner then runner:shutdown() end
   runner = require("toggleterm.terminal").Terminal:new({
     cmd = cmd,
     dir = dir,
@@ -52,9 +44,7 @@ local function run_file()
     close_on_exit = false,
     hidden = true,
     on_open = function(term)
-      vim.keymap.set({ "t", "n" }, "<A-s>", function()
-        term:close()
-      end, { buffer = term.bufnr, desc = "Close runner" })
+      vim.keymap.set({ "t", "n" }, "<A-s>", function() term:close() end, { buffer = term.bufnr, desc = "Close runner" })
     end,
   })
   runner:toggle()

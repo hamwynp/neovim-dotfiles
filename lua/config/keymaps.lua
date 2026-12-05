@@ -4,9 +4,7 @@ local map = function(mode, lhs, rhs, desc, extra)
 end
 
 -- LSP
-map("n", "K", function()
-  vim.lsp.buf.hover({ border = "rounded" })
-end, "Hover")
+map("n", "K", function() vim.lsp.buf.hover({ border = "rounded" }) end, "Hover")
 -- built in since 0.11: grn rename, gra code action, grr references, gri implementation,
 -- grt type definition, gO document symbols
 map("n", "gd", vim.lsp.buf.definition, "Go to definition")
@@ -16,12 +14,8 @@ map("n", "<leader>cr", vim.lsp.buf.rename, "Rename symbol")
 
 -- Diagnostics
 map("n", "<leader>dl", vim.diagnostic.open_float, "Line diagnostics")
-map("n", "<leader>dn", function()
-  vim.diagnostic.jump({ count = 1, float = true })
-end, "Next diagnostic")
-map("n", "<leader>dp", function()
-  vim.diagnostic.jump({ count = -1, float = true })
-end, "Previous diagnostic")
+map("n", "<leader>dn", function() vim.diagnostic.jump({ count = 1, float = true }) end, "Next diagnostic")
+map("n", "<leader>dp", function() vim.diagnostic.jump({ count = -1, float = true }) end, "Previous diagnostic")
 map("n", "<leader>dd", vim.diagnostic.setqflist, "Diagnostics to quickfix")
 
 -- Files
@@ -37,9 +31,7 @@ for _, lhs in ipairs({ "<C-_>", "<C-/>" }) do
 end
 
 -- Buffers
-map("n", "<A-w>", function()
-  utils.close_buffer()
-end, "Close buffer")
+map("n", "<A-w>", function() utils.close_buffer() end, "Close buffer")
 map("n", "<C-i>", "<C-i>", "Jump forward") -- keep Ctrl+I separate from Tab
 map("n", "<C-t>", "<cmd>enew<CR>", "New buffer")
 map("n", "<A-t>", utils.reopen_last_closed, "Reopen closed buffer")
@@ -62,9 +54,7 @@ map("n", "<leader>wo", "<C-w>o", "Close other windows")
 map("n", "<leader>w=", "<C-w>=", "Equalize windows")
 
 -- More buffers (bufferline-specific ones live in plugins/ui/bufferline.lua)
-map("n", "<leader>bd", function()
-  utils.close_buffer()
-end, "Close buffer")
+map("n", "<leader>bd", function() utils.close_buffer() end, "Close buffer")
 
 -- Editing
 -- j / k move by screen line on wrapped text (counts like 5j still use real lines)

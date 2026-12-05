@@ -12,7 +12,9 @@ return {
       scope = { char = "│", hl = "SnacksIndentScope" },
       animate = { style = "out", duration = { step = 15, total = 300 } },
       filter = function(buf)
-        return vim.g.snacks_indent ~= false and vim.b[buf].snacks_indent ~= false and vim.bo[buf].buftype == ""
+        return vim.g.snacks_indent ~= false
+          and vim.b[buf].snacks_indent ~= false
+          and vim.bo[buf].buftype == ""
           and not vim.tbl_contains({ "markdown", "help", "snacks_dashboard" }, vim.bo[buf].filetype)
       end,
     },
@@ -55,9 +57,7 @@ return {
         t.new({
           id = "virtual_lines",
           name = "Diagnostic lines",
-          get = function()
-            return vim.diagnostic.config().virtual_lines ~= false
-          end,
+          get = function() return vim.diagnostic.config().virtual_lines ~= false end,
           set = function(on)
             vim.diagnostic.config({ virtual_lines = on and { current_line = false } or false, virtual_text = not on })
           end,

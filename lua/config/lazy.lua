@@ -18,12 +18,12 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   spec = {
-    { import = "plugins.core" },   -- treesitter, LSP + Mason, completion, formatting
-    { import = "plugins.ui" },     -- snacks, noice, statusline, tab bar, which-key
+    { import = "plugins.core" }, -- treesitter, LSP + Mason, completion, formatting
+    { import = "plugins.ui" }, -- snacks, noice, statusline, tab bar, which-key
     { import = "plugins.editor" }, -- picker, file trees, motions, comments, lists, sessions
-    { import = "plugins.git" },    -- gitsigns, diffview, lazygit
-    { import = "plugins.tools" },  -- terminal + runner, debugger, tests, AI
-    { import = "plugins.lang" },   -- Java, LaTeX, markdown, notebooks, web, Lua
+    { import = "plugins.git" }, -- gitsigns, diffview, lazygit
+    { import = "plugins.tools" }, -- terminal + runner, debugger, tests, AI
+    { import = "plugins.lang" }, -- Java, LaTeX, markdown, notebooks, web, Lua
   },
   rocks = { enabled = false }, -- no plugin here needs luarocks
   install = { colorscheme = { "poimandres-darker" } },

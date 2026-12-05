@@ -44,9 +44,7 @@ function M.setup()
   local c = M.colors
 
   vim.cmd("highlight clear")
-  if vim.fn.exists("syntax_on") == 1 then
-    vim.cmd("syntax reset")
-  end
+  if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end
 
   vim.o.background = "dark"
   vim.g.colors_name = "poimandres-darker"

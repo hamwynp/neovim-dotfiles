@@ -8,9 +8,7 @@ local function run_cell()
   while to > from and vim.fn.getline(to):match("^%s*$") do
     to = to - 1
   end
-  if from <= to then
-    vim.fn.MoltenEvaluateRange(from, to)
-  end
+  if from <= to then vim.fn.MoltenEvaluateRange(from, to) end
 end
 
 return {

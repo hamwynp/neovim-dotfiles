@@ -5,9 +5,7 @@ local function setup_java()
   local jdks = {}
   for _, path in ipairs(vim.fn.glob("/usr/lib/jvm/java-*-openjdk", false, true)) do
     local version = tonumber(path:match("java%-(%d+)%-openjdk"))
-    if version and vim.fn.executable(path .. "/bin/javac") == 1 then
-      jdks[version] = path
-    end
+    if version and vim.fn.executable(path .. "/bin/javac") == 1 then jdks[version] = path end
   end
   local runtimes = {}
   for version, path in pairs(jdks) do
@@ -26,7 +24,8 @@ local function setup_java()
     or vim.fs.dirname(file)
   local workspace = vim.fn.stdpath("cache") .. "/jdtls/" .. vim.fn.sha256(root):sub(1, 16)
 
-  local bundles = vim.fn.glob(mason .. "/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar", false, true)
+  local bundles =
+    vim.fn.glob(mason .. "/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar", false, true)
   for _, jar in ipairs(vim.fn.glob(mason .. "/java-test/extension/server/*.jar", false, true)) do
     if not jar:match("runner%-jar%-with%-dependencies") and not jar:match("jacocoagent") then
       table.insert(bundles, jar)
@@ -47,15 +46,11 @@ local function setup_java()
     init_options = { bundles = bundles },
     on_attach = function(_, bufnr)
       jdtls.setup_dap({ hotcodereplace = "auto" })
-      local function map(lhs, rhs, desc, mode)
-        vim.keymap.set(mode or "n", lhs, rhs, { buffer = bufnr, desc = desc })
-      end
+      local function map(lhs, rhs, desc, mode) vim.keymap.set(mode or "n", lhs, rhs, { buffer = bufnr, desc = desc }) end
       map("<leader>jo", jdtls.organize_imports, "Organize imports")
       map("<leader>jv", jdtls.extract_variable, "Extract variable")
       map("<leader>jc", jdtls.extract_constant, "Extract constant")
-      map("<leader>jm", function()
-        jdtls.extract_method(true)
-      end, "Extract method", "x")
+      map("<leader>jm", function() jdtls.extract_method(true) end, "Extract method", "x")
       map("<leader>tr", jdtls.test_nearest_method, "Test nearest method")
       map("<leader>tf", jdtls.test_class, "Test class")
     end,
@@ -73,9 +68,7 @@ return {
         pattern = "java",
         callback = setup_java,
       })
-      if vim.bo.filetype == "java" then
-        setup_java()
-      end
+      if vim.bo.filetype == "java" then setup_java() end
     end,
   },
 }

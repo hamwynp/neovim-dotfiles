@@ -10,9 +10,7 @@ end
 local function neighbour(buf)
   local bufs = vim.tbl_filter(is_real_buf, vim.api.nvim_list_bufs())
   for i, b in ipairs(bufs) do
-    if b == buf then
-      return bufs[i - 1] or bufs[i + 1]
-    end
+    if b == buf then return bufs[i - 1] or bufs[i + 1] end
   end
   return bufs[1]
 end
@@ -32,9 +30,11 @@ function M.close_buffer(buf)
     local label = name ~= "" and vim.fn.fnamemodify(name, ":t") or "[No Name]"
     local choice = vim.fn.confirm(("Save changes to %s?"):format(label), "&Yes\n&No\n&Cancel", 3)
     if choice == 1 then
-      local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
-        vim.cmd(name ~= "" and "write" or "confirm write")
-      end)
+      local ok, err = pcall(
+        vim.api.nvim_buf_call,
+        buf,
+        function() vim.cmd(name ~= "" and "write" or "confirm write") end
+      )
       if not ok or vim.bo[buf].modified then
         vim.notify("Not closed, save failed: " .. tostring(err or ""), vim.log.levels.ERROR)
         return
@@ -51,14 +51,10 @@ function M.close_buffer(buf)
     vim.api.nvim_win_set_buf(win, target)
   end
 
-  if name ~= "" and vim.bo[buf].buftype == "" then
-    table.insert(M.closed_buffers, name)
-  end
+  if name ~= "" and vim.bo[buf].buftype == "" then table.insert(M.closed_buffers, name) end
   if vim.api.nvim_buf_is_valid(buf) then
     local ok, err = pcall(vim.api.nvim_buf_delete, buf, { force = force })
-    if not ok then
-      vim.notify(tostring(err), vim.log.levels.ERROR)
-    end
+    if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
   end
 end
 

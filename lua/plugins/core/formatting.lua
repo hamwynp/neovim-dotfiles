@@ -6,17 +6,13 @@ return {
     keys = {
       {
         "<leader>cf",
-        function()
-          require("conform").format({ async = true, lsp_format = "fallback" })
-        end,
+        function() require("conform").format({ async = true, lsp_format = "fallback" }) end,
         mode = { "n", "x" },
         desc = "Format",
       },
       {
         "<C-S-n>",
-        function()
-          require("conform").format({ async = true, lsp_format = "fallback" })
-        end,
+        function() require("conform").format({ async = true, lsp_format = "fallback" }) end,
         mode = { "n", "x" },
         desc = "Format",
       },
@@ -65,9 +61,7 @@ return {
           },
         },
         format_on_save = function()
-          if vim.g.format_on_save then
-            return { timeout_ms = 3000, lsp_format = "fallback" }
-          end
+          if vim.g.format_on_save then return { timeout_ms = 3000, lsp_format = "fallback" } end
         end,
       }
     end,
