@@ -7,6 +7,18 @@
 return {
   "coder/claudecode.nvim",
   dependencies = { "folke/snacks.nvim" },
+  init = function()
+    -- In the Claude terminal, <C-w> is Neovim's window key (<C-w>w, <C-w>h, ...) instead of
+    -- Claude's "delete word" (use Alt+Backspace for that). Other terminals are unchanged.
+    vim.api.nvim_create_autocmd("TermOpen", {
+      group = vim.api.nvim_create_augroup("user_claude_term", { clear = true }),
+      callback = function(args)
+        if vim.api.nvim_buf_get_name(args.buf):match("claude") then
+          vim.keymap.set("t", "<C-w>", [[<C-\><C-n><C-w>]], { buffer = args.buf, desc = "Window command" })
+        end
+      end,
+    })
+  end,
   opts = {
     terminal = { split_side = "right", split_width_percentage = 0.38 },
     diff_opts = { layout = "vertical", open_in_new_tab = false },
