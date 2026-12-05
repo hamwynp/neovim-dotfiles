@@ -1,5 +1,5 @@
 -- snacks.nvim: animations and small UI pieces in one plugin
--- (smooth scrolling, animated indent guides, notifications, vim.ui.input, toggles)
+-- (fuzzy picker in editor/picker.lua; here: smooth scrolling, animated indent guides, notifications, vim.ui.input, toggles)
 return {
   "folke/snacks.nvim",
   priority = 1000,

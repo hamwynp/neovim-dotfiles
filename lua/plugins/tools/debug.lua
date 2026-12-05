@@ -1,5 +1,30 @@
+local function dap(method)
+  return function()
+    require("dap")[method]()
+  end
+end
+
+-- Debugger: breakpoints, stepping, variable inspection (<leader>d...)
 return {
   "mfussenegger/nvim-dap",
+  keys = {
+    { "<leader>dt", dap("toggle_breakpoint"), desc = "Toggle breakpoint" },
+    {
+      "<leader>dB",
+      function()
+        require("dap").set_breakpoint(vim.fn.input("Condition: "))
+      end,
+      desc = "Conditional breakpoint",
+    },
+    { "<leader>dc", dap("continue"), desc = "Start / continue" },
+    { "<leader>di", dap("step_into"), desc = "Step into" },
+    { "<leader>do", dap("step_over"), desc = "Step over" },
+    { "<leader>dO", dap("step_out"), desc = "Step out" },
+    { "<leader>dq", dap("terminate"), desc = "Terminate" },
+    { "<leader>dr", function() require("dap").repl.toggle() end, desc = "Debug REPL" },
+    { "<leader>du", function() require("dapui").toggle() end, desc = "Toggle debug UI" },
+    { "<leader>de", function() require("dapui").eval() end, mode = { "n", "x" }, desc = "Evaluate expression" },
+  },
   dependencies = {
     { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" } },
     "jay-babu/mason-nvim-dap.nvim",

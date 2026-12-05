@@ -209,12 +209,12 @@ function M.setup()
     GitSignsChange = { fg = c.pastel_blue },
     GitSignsDelete = { fg = c.pastel_red },
 
-    TelescopeBorder = { fg = c.border, bg = c.bg_float },
-    TelescopeNormal = { fg = c.fg, bg = c.bg_float },
-    TelescopePromptBorder = { fg = c.border, bg = c.bg_float },
-    TelescopePromptNormal = { fg = c.fg, bg = c.bg_float },
-    TelescopePromptPrefix = { fg = c.pastel_cyan },
-    TelescopeSelection = { fg = c.white, bg = c.bg_highlight },
+    SnacksPickerBorder = { fg = c.border, bg = c.bg_float },
+    SnacksPickerTitle = { fg = c.pastel_cyan, bg = c.bg_float, bold = true },
+    SnacksPickerPrompt = { fg = c.pastel_cyan },
+    SnacksPickerMatch = { fg = c.pastel_pink, bold = true },
+    SnacksPickerListCursorLine = { bg = c.bg_highlight },
+    SnacksPickerDir = { fg = c.fg_dim },
 
     NeoTreeDirectoryIcon = { fg = c.pastel_cyan },
     NeoTreeDirectoryName = { fg = c.pastel_cyan },

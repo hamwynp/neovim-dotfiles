@@ -3,31 +3,6 @@ local map = function(mode, lhs, rhs, desc, extra)
   vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", { silent = true, desc = desc }, extra or {}))
 end
 
--- Debugging
-local function dap(method)
-  return function()
-    require("dap")[method]()
-  end
-end
-map("n", "<leader>dt", dap("toggle_breakpoint"), "Toggle breakpoint")
-map("n", "<leader>dB", function()
-  require("dap").set_breakpoint(vim.fn.input("Condition: "))
-end, "Conditional breakpoint")
-map("n", "<leader>dc", dap("continue"), "Start / continue")
-map("n", "<leader>di", dap("step_into"), "Step into")
-map("n", "<leader>do", dap("step_over"), "Step over")
-map("n", "<leader>dO", dap("step_out"), "Step out")
-map("n", "<leader>dq", dap("terminate"), "Terminate")
-map("n", "<leader>dr", function()
-  require("dap").repl.toggle()
-end, "Debug REPL")
-map("n", "<leader>du", function()
-  require("dapui").toggle()
-end, "Toggle debug UI")
-map({ "n", "x" }, "<leader>de", function()
-  require("dapui").eval()
-end, "Evaluate expression")
-
 -- LSP
 map("n", "K", function()
   vim.lsp.buf.hover({ border = "rounded" })
@@ -50,7 +25,6 @@ end, "Previous diagnostic")
 map("n", "<leader>dd", vim.diagnostic.setqflist, "Diagnostics to quickfix")
 
 -- Files
-map("n", "<leader>n", "<cmd>Neotree toggle<CR>", "File tree")
 map("n", "<C-s>", "<cmd>write<CR>", "Save")
 map("i", "<C-s>", "<Esc><cmd>write<CR>", "Save")
 map("n", "<A-q>", "<cmd>quit!<CR>", "Force quit window")
@@ -66,8 +40,6 @@ end
 map("n", "<A-w>", function()
   utils.close_buffer()
 end, "Close buffer")
-map("n", "<Tab>", "<cmd>BufferLineCycleNext<CR>", "Next buffer")
-map("n", "<S-Tab>", "<cmd>BufferLineCyclePrev<CR>", "Previous buffer")
 map("n", "<C-i>", "<C-i>", "Jump forward") -- keep Ctrl+I separate from Tab
 map("n", "<C-t>", "<cmd>enew<CR>", "New buffer")
 map("n", "<A-t>", utils.reopen_last_closed, "Reopen closed buffer")
@@ -89,15 +61,10 @@ map("n", "<leader>wd", "<C-w>c", "Close window")
 map("n", "<leader>wo", "<C-w>o", "Close other windows")
 map("n", "<leader>w=", "<C-w>=", "Equalize windows")
 
--- More buffers
+-- More buffers (bufferline-specific ones live in plugins/ui/bufferline.lua)
 map("n", "<leader>bd", function()
   utils.close_buffer()
 end, "Close buffer")
-map("n", "<leader>bo", "<cmd>BufferLineCloseOthers<CR>", "Close other buffers")
-map("n", "<leader>bp", "<cmd>BufferLineTogglePin<CR>", "Pin buffer")
-map("n", "<leader>bb", "<cmd>BufferLinePick<CR>", "Pick buffer")
-map("n", "<leader>b<", "<cmd>BufferLineMovePrev<CR>", "Move buffer left")
-map("n", "<leader>b>", "<cmd>BufferLineMoveNext<CR>", "Move buffer right")
 
 -- Editing
 -- j / k move by screen line on wrapped text (counts like 5j still use real lines)
@@ -116,7 +83,3 @@ map("n", "<leader>U", function()
   vim.cmd.packadd("nvim.undotree")
   vim.cmd("Undotree")
 end, "Undo tree")
-
--- Live server
-map("n", "<leader>ls", "<cmd>LiveServerStart<CR>", "Start live server")
-map("n", "<leader>lq", "<cmd>LiveServerStop<CR>", "Stop live server")

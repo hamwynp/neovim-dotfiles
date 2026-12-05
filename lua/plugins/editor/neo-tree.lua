@@ -7,6 +7,7 @@ return {
     "nvim-tree/nvim-web-devicons",
   },
   lazy = false,
+  keys = { { "<leader>n", "<cmd>Neotree toggle<CR>", desc = "File tree" } },
   config = function()
     require("neo-tree").setup({
       close_if_last_window = true, -- don't leave a lone tree after :q,

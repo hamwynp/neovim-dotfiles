@@ -1,8 +1,18 @@
 return {
   "akinsho/bufferline.nvim",
   version = "*",
+  lazy = false, -- the tab bar is visible from startup
   dependencies = {
     "nvim-tree/nvim-web-devicons",
+  },
+  keys = {
+    { "<Tab>", "<cmd>BufferLineCycleNext<CR>", desc = "Next buffer" },
+    { "<S-Tab>", "<cmd>BufferLineCyclePrev<CR>", desc = "Previous buffer" },
+    { "<leader>bo", "<cmd>BufferLineCloseOthers<CR>", desc = "Close other buffers" },
+    { "<leader>bp", "<cmd>BufferLineTogglePin<CR>", desc = "Pin buffer" },
+    { "<leader>bb", "<cmd>BufferLinePick<CR>", desc = "Pick buffer" },
+    { "<leader>b<", "<cmd>BufferLineMovePrev<CR>", desc = "Move buffer left" },
+    { "<leader>b>", "<cmd>BufferLineMoveNext<CR>", desc = "Move buffer right" },
   },
   config = function()
     local ok, bufferline = pcall(require, "bufferline")
