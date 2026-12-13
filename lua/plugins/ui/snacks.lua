@@ -1,12 +1,12 @@
 -- snacks.nvim: animations and small UI pieces in one plugin
--- (fuzzy picker in editor/picker.lua; here: smooth scrolling, animated indent guides, notifications, vim.ui.input, toggles)
+-- (fuzzy picker in editor/picker.lua; here: animated indent guides, notifications, vim.ui.input, toggles)
 return {
   "folke/snacks.nvim",
   priority = 1000,
   lazy = false,
   opts = {
     animate = { duration = 18, easing = "outQuad", fps = 120 },
-    scroll = { animate = { duration = { step = 12, total = 180 }, easing = "outQuad" } },
+    scroll = { enabled = false }, -- jumps are instant; <leader>uS turns the animation on for a session
     indent = {
       indent = { char = "│", hl = "SnacksIndent" },
       scope = { char = "│", hl = "SnacksIndentScope" },
@@ -23,9 +23,11 @@ return {
     words = { debounce = 150 }, -- highlight other uses of the word under the cursor; ]] / [[ jump
     bigfile = {}, -- huge files open without LSP/treesitter slowing everything down
     quickfile = {},
+    -- the <leader>u menu: plain names, with a green switch for on and a grey one for off
+    toggle = { wk_desc = { enabled = "", disabled = "" }, color = { enabled = "green", disabled = "grey" } },
     statuscolumn = { folds = { open = false, git_hl = true } },
     styles = {
-      notification = { wo = { wrap = true } },
+      notification = { focusable = false, wo = { wrap = true } }, -- <C-w>w skips notifications
       input = { relative = "cursor", row = -3, col = 0 },
     },
     dashboard = { enabled = false }, -- no start screen; nvim opens on an empty buffer
@@ -62,7 +64,39 @@ return {
             vim.diagnostic.config({ virtual_lines = on and { current_line = false } or false, virtual_text = not on })
           end,
         }):map("<leader>uv")
-        t.option("conceallevel", { off = 0, on = 2, name = "Conceal" }):map("<leader>uc")
+        t.new({
+          id = "conceal",
+          name = "Conceal",
+          get = function() return vim.wo.conceallevel > 0 end, -- render-markdown uses 3, others 2
+          set = function(on) vim.wo[0][0].conceallevel = on and 2 or 0 end,
+        }):map("<leader>uc")
+        t.new({
+          id = "format_on_save",
+          name = "Format on save",
+          get = function() return vim.g.format_on_save == true end,
+          set = function(on) vim.g.format_on_save = on end,
+        }):map("<leader>uf")
+        t.new({
+          id = "inline_blame",
+          name = "Inline blame",
+          get = function() return require("gitsigns.config").config.current_line_blame == true end,
+          set = function(on) require("gitsigns").toggle_current_line_blame(on) end,
+        }):map("<leader>ub")
+        t.new({
+          id = "sticky_header",
+          name = "Sticky function header",
+          get = function() return require("treesitter-context").enabled() end,
+          set = function(on)
+            require("treesitter-context")[on and "enable" or "disable"]()
+            -- it would otherwise stay hidden until the cursor moves
+            if on then
+              vim.defer_fn(
+                function() vim.api.nvim_exec_autocmds("WinScrolled", { group = "treesitter_context_update" }) end,
+                250
+              )
+            end
+          end,
+        }):map("<leader>ut")
         t.new({
           id = "bidi",
           name = "Persian / RTL text",

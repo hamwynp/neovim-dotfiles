@@ -16,14 +16,6 @@ return {
         mode = { "n", "x" },
         desc = "Format",
       },
-      {
-        "<leader>uf",
-        function()
-          vim.g.format_on_save = not vim.g.format_on_save
-          vim.notify("Format on save: " .. (vim.g.format_on_save and "on" or "off"))
-        end,
-        desc = "Toggle format on save",
-      },
     },
     opts = function()
       local prettier = { "prettier" }

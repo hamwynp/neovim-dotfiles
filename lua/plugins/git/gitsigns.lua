@@ -56,7 +56,6 @@ return {
         map("n", "<leader>ghB", gs.blame, "Blame Buffer")
         map("n", "<leader>ghd", gs.diffthis, "Diff This")
         map("n", "<leader>ghD", function() gs.diffthis("~") end, "Diff This (vs HEAD)")
-        map("n", "<leader>ub", gs.toggle_current_line_blame, "Toggle inline blame")
         map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "Select Hunk")
       end,
     })
