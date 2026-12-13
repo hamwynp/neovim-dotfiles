@@ -63,6 +63,12 @@ return {
           end,
         }):map("<leader>uv")
         t.option("conceallevel", { off = 0, on = 2, name = "Conceal" }):map("<leader>uc")
+        t.new({
+          id = "bidi",
+          name = "Persian / RTL text",
+          get = function() return require("config.bidi").get() end,
+          set = function(on) require("config.bidi").set(on) end,
+        }):map("<leader>ur")
       end,
     })
   end,
