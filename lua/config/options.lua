@@ -15,6 +15,10 @@ opt.cursorline = true
 opt.scrolloff = 8
 opt.sidescrolloff = 8
 opt.laststatus = 3 -- one statusline for all splits
+opt.cmdheight = 0 -- no empty command row; noice floats the : line, lualine shows macros
+opt.showcmdloc = "statusline" -- pending keys go to lualine (%S)
+opt.ruler = false
+opt.winborder = "rounded" -- every floating window gets rounded corners
 opt.showmode = false -- lualine already shows the mode
 opt.pumheight = 12 -- completion menu height
 opt.splitkeep = "screen" -- text doesn't jump when splits open/close
@@ -24,7 +28,7 @@ opt.linebreak = true -- wrap at word boundaries
 opt.wrap = false
 opt.list = true
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
-opt.fillchars = { eob = " ", fold = " ", foldopen = "", foldclose = "", foldsep = " " }
+opt.fillchars = { eob = " ", diff = "╱", fold = " ", foldopen = "", foldclose = "", foldsep = " " }
 
 -- folds: treesitter-based (set per buffer in treesitter.lua), all open by default
 opt.foldlevel = 99

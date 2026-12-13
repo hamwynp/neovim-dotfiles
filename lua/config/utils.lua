@@ -69,4 +69,39 @@ function M.reopen_last_closed()
   vim.notify("No recently closed buffer to reopen")
 end
 
+--- Write the current buffer. If it has no file name yet, ask for one first (vim.ui.input, so snacks.input).
+--- on_saved runs only after a successful write.
+function M.save(on_saved)
+  local buf = vim.api.nvim_get_current_buf()
+  local function done()
+    if on_saved then on_saved() end
+  end
+
+  if vim.api.nvim_buf_get_name(buf) ~= "" or vim.bo[buf].buftype ~= "" then
+    local ok, err = pcall(vim.cmd, "write")
+    if not ok then return vim.notify(tostring(err), vim.log.levels.ERROR) end
+    return done()
+  end
+
+  vim.ui.input({
+    prompt = "Save as",
+    default = vim.fn.fnamemodify(vim.fn.getcwd(), ":~") .. "/",
+    completion = "file",
+  }, function(input)
+    if not input or vim.trim(input) == "" or input:sub(-1) == "/" then return end
+    local path = vim.fn.fnamemodify(vim.fn.expand(vim.trim(input)), ":p")
+    if vim.fn.filereadable(path) == 1 then
+      local choice = vim.fn.confirm(("%s exists. Overwrite?"):format(vim.fn.fnamemodify(path, ":~")), "&Yes\n&No", 2)
+      if choice ~= 1 then return end
+    end
+    vim.fn.mkdir(vim.fn.fnamemodify(path, ":h"), "p")
+    vim.api.nvim_buf_call(buf, function()
+      local ok, err = pcall(vim.cmd, "write! " .. vim.fn.fnameescape(path))
+      if not ok then return vim.notify(tostring(err), vim.log.levels.ERROR) end
+      if vim.bo.filetype == "" then vim.cmd("filetype detect") end
+      done()
+    end)
+  end)
+end
+
 return M

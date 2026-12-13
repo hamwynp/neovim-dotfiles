@@ -29,10 +29,16 @@ local function command_for(ft)
   return cmd, dir
 end
 
-local function run_file()
+local run_file
+function run_file()
   local ft = vim.bo.filetype
-  if ft == "tex" then return vim.cmd("VimtexCompile") end
-  if vim.api.nvim_buf_get_name(0) == "" then return vim.notify("Save the file first", vim.log.levels.WARN) end
+  if ft == "tex" then return vim.cmd("TexCompile") end
+  if vim.api.nvim_buf_get_name(0) == "" then
+    -- unnamed buffer: ask where to save it, then run it if the new name has a runner
+    return require("config.utils").save(function()
+      if command_for(vim.bo.filetype) then run_file() end
+    end)
+  end
   local cmd, dir = command_for(ft)
   if not cmd then return vim.notify("No runner defined for " .. ft, vim.log.levels.WARN) end
   vim.cmd("silent update")

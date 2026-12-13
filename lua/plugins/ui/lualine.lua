@@ -26,25 +26,33 @@ return {
         theme = require("themes.poimandres_darker").lualine(),
         globalstatus = true,
         component_separators = { left = "", right = "" },
-        section_separators = { left = "", right = "" },
+        section_separators = { left = "", right = "" }, -- flat bar; only the mode is a pill
         disabled_filetypes = { statusline = { "snacks_dashboard" } },
       },
       sections = {
-        lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
+        lualine_a = {
+          {
+            "mode",
+            fmt = function(m) return m:sub(1, 1) .. m:sub(2):lower() end, -- "Normal", not "NORMAL"
+            separator = { left = "", right = "" },
+            padding = 1,
+          },
+        },
         lualine_b = { "branch", { "diff", symbols = { added = " ", modified = " ", removed = " " } } },
         lualine_c = {
-          { "diagnostics", symbols = { error = " ", warn = " ", info = " ", hint = "󰌵 " } },
           { "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
           { "filename", path = 1, symbols = { modified = " ●", readonly = " 󰌾", unnamed = "[No Name]" } },
         },
         lualine_x = {
+          { "%S", padding = { left = 0, right = 1 } }, -- pending keys (showcmd), since cmdheight is 0
+          { "diagnostics", symbols = { error = " ", warn = " ", info = " ", hint = "󰌵 " } },
           { macro, color = { fg = "#f38ba8" } },
-          { lsp_names, color = { fg = "#767c9d" } },
+          { lsp_names, color = { fg = "#3b3f54" } },
           { "encoding", cond = function() return vim.bo.fileencoding ~= "utf-8" end },
           { "fileformat", cond = function() return vim.bo.fileformat ~= "unix" end },
         },
-        lualine_y = { "progress" },
-        lualine_z = { { "location", separator = { right = "" }, left_padding = 2 } },
+        lualine_y = { { "progress", padding = { left = 1, right = 0 } } },
+        lualine_z = { { "location", padding = { left = 1, right = 1 } } },
       },
       extensions = { "neo-tree", "lazy", "mason", "trouble", "toggleterm", "quickfix", "oil", "nvim-dap-ui" },
     }

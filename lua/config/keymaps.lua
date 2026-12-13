@@ -19,8 +19,11 @@ map("n", "<leader>dp", function() vim.diagnostic.jump({ count = -1, float = true
 map("n", "<leader>dd", vim.diagnostic.setqflist, "Diagnostics to quickfix")
 
 -- Files
-map("n", "<C-s>", "<cmd>write<CR>", "Save")
-map("i", "<C-s>", "<Esc><cmd>write<CR>", "Save")
+map("n", "<C-s>", function() utils.save() end, "Save")
+map("i", "<C-s>", function()
+  vim.cmd.stopinsert()
+  utils.save()
+end, "Save")
 map("n", "<A-q>", "<cmd>quit!<CR>", "Force quit window")
 map("n", "<Esc>", "<cmd>nohlsearch<CR><Esc>", "Clear search highlight")
 
@@ -68,7 +71,10 @@ map("x", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<CR>gv=gv", "Move s
 map("x", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<CR>gv=gv", "Move selection up")
 map("x", "<", "<gv", "Indent left")
 map("x", ">", ">gv", "Indent right")
-map("x", "<C-s>", "<Esc><cmd>write<CR>", "Save")
+map("x", "<C-s>", function()
+  vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+  utils.save()
+end, "Save")
 map("n", "<leader>U", function()
   vim.cmd.packadd("nvim.undotree")
   vim.cmd("Undotree")
